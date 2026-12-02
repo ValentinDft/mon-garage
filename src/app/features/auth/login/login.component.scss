@@ -1,0 +1,124 @@
+@use 'theme' as *;
+
+// Écran de connexion — maquettes « M1 · Connexion » (mobile) et
+// « 01 · Connexion » (desktop) : logo en enseigne au-dessus d'une card unique,
+// le tout centré verticalement.
+
+// Largeur de la card sur grand écran : la maquette desktop la pose dans un
+// cadre de 560px avec 48px de marge intérieure.
+$card-max-inline-size: 28rem;
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: $space-lg;
+  padding: $space-lg;
+
+  @include safe-area-bottom($space-lg);
+}
+
+.login__header {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  text-align: center;
+}
+
+.login__logo {
+  @include display-title($font-size-hero, $letter-spacing-display);
+
+  color: $color-primary;
+
+  @include tablet {
+    font-size: $font-size-hero-lg;
+  }
+}
+
+.login__tagline {
+  color: $color-text-muted;
+  font-size: $font-size-meta;
+  letter-spacing: $letter-spacing-wide;
+  text-transform: uppercase;
+}
+
+.login__card {
+  @include card;
+
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  padding: $space-lg;
+
+  @include tablet {
+    align-self: center;
+    inline-size: 100%;
+    max-inline-size: $card-max-inline-size;
+    padding: $space-xl;
+  }
+}
+
+.login__alert {
+  @include alert($color-accent);
+
+  // Le rouille de marque ne tient pas 4,5:1 en texte, d'où la variante écrite.
+  color: $color-accent-text;
+}
+
+.login__field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+}
+
+.login__label {
+  color: $color-text-secondary;
+  font-size: $font-size-meta;
+  letter-spacing: $letter-spacing-wide;
+  text-transform: uppercase;
+}
+
+.login__input {
+  @include tap-target;
+
+  // Bordure assombrie : c'est elle qui identifie le champ, elle doit tenir
+  // 3:1 sur le fond de card. Le chrome de marque n'y arrive pas.
+  border: $border-width solid $color-border-control;
+  border-radius: $radius-input;
+  padding-inline: $space-sm;
+  background-color: $color-bg-input;
+  color: $color-text-primary;
+
+  // 17px : sous 16px, Safari iOS zoome sur le champ au focus. La saisie se
+  // fait au téléphone, l'app est installée en plein écran — le zoom décale
+  // tout l'écran et ne se défait pas tout seul.
+  font-size: $font-size-figure;
+}
+
+.login__error {
+  color: $color-accent-text;
+  font-size: $font-size-meta;
+}
+
+.login__submit {
+  @include tap-target;
+  @include display-title($font-size-title, $letter-spacing-wide);
+
+  border-radius: $radius-input;
+  padding: $space-sm $space-md;
+  background-color: $color-primary;
+  color: $color-text-on-primary;
+  transition: background-color $duration-fast $easing-standard;
+
+  &:hover:not(:disabled) {
+    background-color: $color-primary-hover;
+  }
+
+  // Pas de changement de couleur pendant l'envoi : le vert assombri ou le
+  // chrome ne tiennent plus le contraste avec le texte ivoire. C'est le
+  // libellé qui porte l'état.
+  &:disabled {
+    cursor: progress;
+  }
+}

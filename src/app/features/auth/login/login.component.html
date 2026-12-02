@@ -1,0 +1,62 @@
+<header class="login__header">
+  <!-- Bebas Neue n'a que des capitales : la casse normale suffit, et le repli
+       système reste lisible si la police ne charge pas. -->
+  <h1 class="login__logo">MonGarage</h1>
+  <p class="login__tagline">Chaque plein, chaque clé, chaque kilomètre</p>
+</header>
+
+<form
+  class="login__card"
+  novalidate
+  aria-labelledby="login-heading"
+  [formRoot]="loginForm"
+  [attr.aria-busy]="loginForm().submitting() ? 'true' : null"
+>
+  <h2 id="login-heading" class="u-visually-hidden">Connexion</h2>
+
+  @if (authError(); as message) {
+    <p class="login__alert" role="alert">{{ message }}</p>
+  }
+
+  <div class="login__field">
+    <label class="login__label" for="login-email">Adresse email</label>
+    <input
+      id="login-email"
+      class="login__input"
+      type="email"
+      autocomplete="email"
+      autocapitalize="none"
+      spellcheck="false"
+      [formField]="loginForm.email"
+      [attr.aria-invalid]="emailError() ? 'true' : null"
+      [attr.aria-describedby]="emailError() ? 'login-email-error' : null"
+    />
+    @if (emailError(); as message) {
+      <p class="login__error" id="login-email-error">{{ message }}</p>
+    }
+  </div>
+
+  <div class="login__field">
+    <label class="login__label" for="login-password">Mot de passe</label>
+    <input
+      id="login-password"
+      class="login__input"
+      type="password"
+      autocomplete="current-password"
+      [formField]="loginForm.password"
+      [attr.aria-invalid]="passwordError() ? 'true' : null"
+      [attr.aria-describedby]="passwordError() ? 'login-password-error' : null"
+    />
+    @if (passwordError(); as message) {
+      <p class="login__error" id="login-password-error">{{ message }}</p>
+    }
+  </div>
+
+  <button class="login__submit" type="submit" [disabled]="loginForm().submitting()">
+    @if (loginForm().submitting()) {
+      Connexion…
+    } @else {
+      Entrer au garage
+    }
+  </button>
+</form>

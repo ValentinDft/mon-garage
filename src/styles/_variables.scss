@@ -8,12 +8,26 @@
 // enseigne de station-service d'époque. Chaleureux, mais des chiffres qui
 // restent parfaitement lisibles.
 
+// À backporter dans la page Notion : ces valeurs viennent des maquettes
+// « M1 · Connexion » et « 01 · Connexion », qui tranchent sur le cadrage
+// initial (la page le dit elle-même : en cas d'écart, les maquettes gagnent).
+//   $color-bg-input       nouveau — fond des champs, #fffdf8
+//   $color-primary-hover  nouveau — hover du bouton principal, #22301f
+//   $font-size-hero(-lg)  nouveau — logo de l'écran de connexion, 56 / 68px
+//   $letter-spacing-wide  nouveau — labels en capitales et boutons, 0.14em
+//   $radius-input         8px → 10px, les maquettes alignent champs et cards
+
+// Deux écarts assumés en revanche, tous deux pour tenir AA sur l'écran de
+// connexion : $color-border-control (le chrome des maquettes ne se détache pas
+// assez d'un champ) et $color-accent-text, assombri (voir les notes plus bas).
+
 // ---------------------------------------------------------------------------
 // Surfaces — ivoire émaillé
 // ---------------------------------------------------------------------------
 
 $color-bg: #f4e9d8; // Fond global
 $color-bg-card: #efe1c9; // Fond des cards
+$color-bg-input: #fffdf8; // Fond des champs de saisie — ivoire presque blanc
 $color-bg-hover: #e8d8b8; // État hover
 $color-bg-active: #ddcba0; // État actif, fond des jauges
 
@@ -22,13 +36,18 @@ $color-bg-active: #ddcba0; // État actif, fond des jauges
 // ---------------------------------------------------------------------------
 
 $color-primary: #2b3d2f; // Vert atelier — navbar, boutons principaux
+$color-primary-hover: #22301f; // Vert atelier assombri — hover des boutons
 $color-accent: #c1502e; // Rouille — surfaces, liserés, alertes, focus
 $color-chrome: #8a8d91; // Chrome / acier — bordures des cards
 
 // Le rouille de marque ne tient que 3,93:1 sur l'ivoire : assez pour une
 // surface ou un anneau de focus (seuil 3:1), pas pour du texte (seuil 4,5:1).
 // D'où cette variante assombrie, réservée au rouille *écrit*.
-$color-accent-text: #b1492a; // 4,54:1 — liens, texte en rouille
+
+// Elle doit tenir 4,5:1 sur les trois fonds où elle peut atterrir, et c'est le
+// plus sombre des trois qui commande : le fond d'une alerte, soit du rouille à
+// 9% sur une card (#ebd4bb). Le #b1492a du cadrage n'y était qu'à 3,80:1.
+$color-accent-text: #9c3f23; // 5,56:1 page · 5,17:1 card · 4,66:1 alerte
 
 // ---------------------------------------------------------------------------
 // Texte
@@ -46,6 +65,13 @@ $color-text-on-primary: #f4e9d8; // Texte posé sur le vert atelier
 $color-border: rgb(138 141 145 / 20%); // Hairlines, séparateurs de lignes
 $color-border-strong: #8a8d91; // Bordures de cards, badges
 
+// Chrome assombri, réservé aux bordures de **contrôles** : champs de saisie,
+// boutons au trait. Même raisonnement que pour les couleurs de texte plus bas,
+// mais avec le seuil de 3:1 de WCAG 1.4.11 : la bordure est ce qui identifie
+// un champ, elle doit se détacher de la surface qui l'entoure. Le chrome de
+// marque ne tient que 2,58:1 sur une card et 2,78:1 sur la page.
+$color-border-control: #6b6e72; // 3,97:1 card · 4,27:1 page
+
 // ---------------------------------------------------------------------------
 // Statuts (rappels d'entretien)
 // ---------------------------------------------------------------------------
@@ -60,6 +86,12 @@ $color-status-overdue: #8c2f20; // `overdue` — 6,88:1
 // ne le tenaient pas sur l'ivoire, elles sont assombries à teinte constante :
 //   $color-text-muted   #8a7f6e (3,28:1 / 3,05:1 sur card) → #6d6456 (4,85 / 4,51)
 //   $color-status-soon  #c1502e (3,93:1)                   → #b1492a (4,54)
+//   $color-accent-text  #b1492a (4,54 page, 3,80 sur alerte) → #9c3f23 (5,56 / 4,66)
+
+// `$color-status-soon` garde la valeur du cadrage faute de composant pour la
+// mesurer : son fond de badge est une teinte à 12%, plus sombre encore que le
+// fond d'alerte à 9%, donc 4,54:1 sur l'ivoire ne dit rien du cas réel. À
+// recalculer en même temps que le composant badge.
 
 // ---------------------------------------------------------------------------
 // Focus — hors page Notion, ajouté pour tenir WCAG 2.4.11
@@ -91,6 +123,8 @@ $font-size-figure: 1.0625rem; // 17px — chiffres clés
 $font-size-figure-lg: 1.125rem; // 18px — chiffres clés mis en avant
 $font-size-title: 1.375rem; // 22px — titres de page (police condensée)
 $font-size-display: 1.75rem; // 28px — logo (police condensée)
+$font-size-hero: 3.5rem; // 56px — logo de l'écran de connexion
+$font-size-hero-lg: 4.25rem; // 68px — le même, à partir de la tablette
 
 // Graisses.
 $font-weight-regular: 400;
@@ -104,6 +138,7 @@ $line-height-base: 1.45; // Corps de texte
 // Le letter-spacing large est ce qui donne le rendu « enseigne d'époque ».
 $letter-spacing-display: 0.08em; // Logo, grands titres
 $letter-spacing-title: 0.04em; // Titres de page, badges
+$letter-spacing-wide: 0.14em; // Labels de champ en capitales, boutons
 
 // ---------------------------------------------------------------------------
 // Formes
@@ -112,7 +147,7 @@ $letter-spacing-title: 0.04em; // Titres de page, badges
 $radius-card: 10px; // Cards, items de liste
 $radius-app: 14px; // Conteneur principal
 $radius-badge: 12px; // Badges, pills
-$radius-input: 8px; // Champs, boutons
+$radius-input: 10px; // Champs, boutons — aligné sur les maquettes (8px au cadrage)
 $border-width: 1px; // Bordures chrome
 $accent-bar-width: 4px; // Barre d'accent des cards véhicule
 $gauge-height: 6px; // Jauges de consommation

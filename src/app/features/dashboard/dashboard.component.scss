@@ -1,0 +1,43 @@
+@use 'theme' as *;
+
+// Styles provisoires, le temps que le vrai tableau de bord arrive en phase 2.
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  padding: $space-lg;
+}
+
+.dashboard__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+}
+
+.dashboard__logo {
+  @include display-title($font-size-display, $letter-spacing-display);
+
+  color: $color-primary;
+}
+
+.dashboard__signout {
+  @include tap-target;
+
+  // Bouton au trait : sa bordure est ce qui le délimite, donc le chrome
+  // assombri plutôt que celui des cards.
+  border: $border-width solid $color-border-control;
+  border-radius: $radius-input;
+  padding-inline: $space-sm;
+  color: $color-accent-text;
+  font-size: $font-size-label;
+}
+
+.dashboard__status {
+  color: $color-text-secondary;
+}
+
+.dashboard__note {
+  @include label;
+}
