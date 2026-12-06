@@ -1,4 +1,14 @@
-You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
+<!-- prettier-ignore -->
+@~/Desktop/Code/memory/stack/angular.md
+@~/Desktop/Code/memory/stack/supabase.md
+@~/Desktop/Code/memory/stack/design.md
+
+<!-- Ne retire pas le `prettier-ignore` ci-dessus : en Markdown GFM un `~` isolé ouvre un barré,
+     donc Prettier (lancé par le hook pre-commit) réécrit `@~/…` en `@~~/…` et casse les imports. -->
+
+Les conventions Angular, Supabase et design viennent des fichiers importés ci-dessus — source de
+vérité : `~/Desktop/Code/memory`. Ne les recopie pas ici, et si l'une te paraît fausse, corrige-la
+là-bas. Ce fichier ne contient que ce qui est propre à MonGarage.
 
 # MonGarage
 
@@ -20,34 +30,6 @@ Web app de suivi automobile : un tracker **gratuit** pour gérer son garage, sui
 | Hébergement   | Vercel ou Netlify                         |
 
 Commandes : `npm start` (dev), `npm run build`, `npm test`, `npm run lint`, `npm run lint:styles`, `npm run format`.
-
-## Git
-
-Projet perso, un seul développeur : **pas de branche de développement**. On commite directement sur `main`, et ce tant que le projet n'est pas livré. Pas de branche `feat/*`, pas de pull request, pas de demande de confirmation avant de commiter sur la branche par défaut — la réponse est oui, de façon permanente.
-
-Cette décision vaut accord permanent pour tout outil ou skill qui demanderait s'il faut créer une branche dédiée : ne pose pas la question, commite sur `main`.
-
-Deux choses qu'elle ne change pas : on ne commite que **quand c'est demandé**, et le sujet du commit reste à valider avant qu'il parte. À revoir à la première mise en production.
-
-## Langue
-
-**Tout le code est en anglais** : tables, colonnes, variables, fonctions, types, composants, noms de fichiers. Seuls les **commentaires** et les **libellés affichés à l'utilisateur** sont en français.
-
-## Conventions de nommage
-
-| Élément              | Convention                            | Exemple                               |
-| -------------------- | ------------------------------------- | ------------------------------------- |
-| Tables               | `snake_case`, pluriel                 | `fuel_logs`, `recurring_expenses`     |
-| Colonnes             | `snake_case`                          | `purchase_date`, `is_full_tank`       |
-| Booléens             | préfixe `is_` / `has_`                | `is_full_tank`, `is_mandatory`        |
-| Clés étrangères      | `<table_au_singulier>_id`             | `vehicle_id`, `user_id`               |
-| Interfaces TS        | `PascalCase`                          | `Vehicle`, `RecurringExpense`         |
-| Méthodes / variables | `camelCase`                           | `getConsumptionSeries()`, `currentKm` |
-| Constantes           | `SCREAMING_SNAKE_CASE`                | `KM_THRESHOLD`                        |
-| Fichiers             | `kebab-case`                          | `fuel-log.service.ts`                 |
-| Composants           | suffixe `Component`, sélecteur `app-` | `VehicleCardComponent`                |
-
-Le mapping entre les colonnes `snake_case` de Postgres et les interfaces TypeScript `camelCase` se fait **dans les services**, jamais dans les composants.
 
 ## Structure
 
@@ -75,21 +57,20 @@ src/app/
 ## Routes
 
 ```
-/login          publique
-/register       publique
-/               DashboardComponent   protégée
-/garage         GarageListComponent  protégée
-/garage/:id     VehicleDetailComponent protégée
-/garage/:id/stats  StatsComponent    protégée — V2
+/login             publique
+/register          publique
+/                  Dashboard        protégée
+/garage            GarageList       protégée
+/garage/:id        VehicleDetail    protégée
+/garage/:id/stats  Stats            protégée — V2
 ```
 
-Les routes de features sont **lazy loaded**. `auth.guard.ts` redirige vers `/login` en l'absence de session Supabase.
+`auth.guard.ts` redirige vers `/login` en l'absence de session Supabase, en passant la page
+demandée en `redirectTo`.
 
 ## Thème
 
 Direction visuelle : **garage vintage / Americana** — plaque émaillée vieillie, enseigne de station-service d'époque, chaleureux, avec des chiffres qui restent lisibles.
-
-Tout style de composant commence par `@use 'theme' as *;` — `src/styles` est en `includePaths`, le barrel `_theme.scss` réexporte variables + breakpoints + mixins. **Aucune couleur, taille, rayon ni breakpoint en dur dans un composant.**
 
 | Fichier                        | Contenu                                                                                     |
 | ------------------------------ | ------------------------------------------------------------------------------------------- |
@@ -100,27 +81,20 @@ Tout style de composant commence par `@use 'theme' as *;` — `src/styles` est e
 | `src/styles/_typography.scss`  | titres, chiffres en `tabular-nums`, utilitaires `u-*`                                       |
 
 - Palette : fond ivoire `$color-bg` `#f4e9d8`, cards `$color-bg-card` `#efe1c9`, vert atelier `$color-primary` `#2b3d2f`, rouille `$color-accent` `#c1502e`, chrome `$color-chrome` `#8a8d91`. Texte `#2a2420` / `#5c5246` / `#6d6456`. Statuts : `$color-status-ok` `#4f6f45`, `-soon` `#b1492a`, `-overdue` `#8c2f20`.
-- **Rouille : deux tokens.** `$color-accent` `#c1502e` pour les surfaces, liserés et l'anneau de focus (3,93:1, au-dessus du seuil de 3:1) ; `$color-accent-text` `#b1492a` dès que le rouille est **écrit** (4,54:1, seuil AA de 4,5:1). `$color-text-muted` et `$color-status-soon` sont assombris par rapport à la page Notion pour la même raison — écart documenté dans `_variables.scss`, à backporter.
+- **Rouille : deux tokens.** `$color-accent` `#c1502e` pour les surfaces, liserés et l'anneau de focus (3,93:1, au-dessus du seuil de 3:1) ; `$color-accent-text` `#9c3f23` dès que le rouille est **écrit** — assombri pour tenir 4,5:1 jusque sur le fond d'alerte, le plus sombre où il peut atterrir. `$color-text-muted` et `$color-status-soon` sont assombris pour la même raison.
 - Typo : `$font-display` (Bebas Neue) pour le logo et les titres de page, avec `letter-spacing` large — c'est ce qui donne le rendu enseigne. `$font-sans` (Inter) partout ailleurs, corps à 13px. Les chiffres clés passent par le mixin `numeric` (`tabular-nums`).
-- Badges et alertes se construisent par **variation d'alpha** d'une seule couleur de statut (12 % / 25 % pour un badge, 9 % / 30 % pour une alerte) — via les mixins, jamais à la main.
 - Les couleurs d'accent de véhicule viennent de `core/utils/vehicle-colors.ts` (`getVehicleColor(index)`) et se posent en custom property `--vehicle-accent`, consommée par le mixin `accent-bar`.
-- Focus : `focus-ring` est appliqué globalement sur `:focus-visible` ; sur fond vert atelier, utiliser `focus-ring($on-dark: true)` (le rouille n'y tient pas le ratio de 3:1).
-- Les polices sont chargées depuis `index.html`. Le `viewport-fit=cover` y est indispensable pour que `env(safe-area-inset-bottom)` remonte sous la barre d'onglets.
-- **Source de vérité** : page Notion « 🎨 Design & tokens » du projet MonGarage. Circuit : maquette Claude Design → page Notion → `_variables.scss`. Jamais l'inverse.
+- Sur fond vert atelier, utiliser `focus-ring($on-dark: true)` : le rouille n'y tient pas le ratio de 3:1.
+- `viewport-fit=cover` dans `index.html` est indispensable pour que `env(safe-area-inset-bottom)` remonte sous la barre d'onglets.
+- **Source de vérité** : page Notion « 🎨 Design & tokens » du projet MonGarage. Circuit : maquette Claude Design → page Notion → `_variables.scss`. Jamais l'inverse. Les écarts assumés sont documentés en tête de `_variables.scss`, à backporter dans Notion.
 
 ## Responsive
 
-```scss
-// src/styles/_breakpoints.scss
-$bp-tablet: 768px; // navbar horizontale, grille 2 colonnes
-$bp-desktop: 1200px; // grille 3 colonnes, graphiques détaillés
-```
+`$bp-tablet: 768px` (navbar horizontale, grille 2 colonnes), `$bp-desktop: 1200px` (grille 3 colonnes, graphiques détaillés).
 
-Mobile first : on ne monte qu'en `min-width`, via les mixins `@include tablet { … }` / `@include desktop { … }`. Jamais de `max-width`.
-
-- Sous 768px : `BottomNavComponent` (barre d'onglets fixe en bas : Tableau de bord / Garage / Stats), formulaires en **bottom sheet** (jamais en modal centrée), cards véhicule en une colonne, FAB « Ajouter un plein ».
-- Au-dessus : `NavBarComponent` horizontale, grille 2-3 colonnes, formulaires en modal centrée.
-- Champs numériques avec `inputmode="decimal"`, zones de tap d'au moins 44px.
+- Sous 768px : `BottomNav` (barre d'onglets fixe en bas : Tableau de bord / Garage / Stats), formulaires en **bottom sheet** (jamais en modal centrée), cards véhicule en une colonne, FAB « Ajouter un plein ».
+- Au-dessus : `NavBar` horizontale, grille 2-3 colonnes, formulaires en modal centrée.
+- Champs numériques avec `inputmode="decimal"`.
 - Graphiques simplifiés sur petit écran (moins de points, légende sous le graphe).
 
 ## Règles métier
@@ -158,7 +132,7 @@ Quatre types d'ajout dans l'app : un **plein**, une **dépense**, un **entretien
 
 Le km actuel d'un véhicule **n'est pas stocké**. Il se déduit via la vue `vehicle_current_km` : `GREATEST(purchase_km, MAX(fuel_logs.km), MAX(maintenance_records.km))`. Ne pas ajouter de colonne à tenir à jour à chaque insertion.
 
-## Base de données Supabase
+## Base de données
 
 | Table                 | Colonnes clés                                                                                                                                             |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -173,8 +147,8 @@ Le km actuel d'un véhicule **n'est pas stocké**. Il se déduit via la vue `veh
 - `type` d'entretien/rappel : `oil_change` \| `inspection` \| `tires` \| `brakes` \| `timing_belt` \| `service` \| `other`.
 - Toutes les tables enfants cascadent sur `vehicles(id) ON DELETE CASCADE`.
 - Contraintes à respecter côté formulaires : montants et km `>= 0`, `liters > 0`, `end_date >= start_date`, un rappel a **au moins** `due_km` ou `due_date`.
-- **RLS activée partout.** `vehicles` filtre sur `auth.uid() = user_id` ; les tables enfants passent par le véhicule parent (`USING` + `WITH CHECK`). Chaque donnée est isolée par utilisateur — ne jamais contourner en filtrant seulement côté client.
 - Triggers : `handle_new_user` (crée la ligne `profiles`), `create_inspection_reminder` (crée le rappel CT), `prevent_mandatory_reminder_delete` (bloque la suppression du CT hors cascade véhicule).
+- Migrations dans `supabase/migrations/`, contrôle d'après-coup avec `supabase/verify_setup.sql`. `database.types.ts` est encore écrit à la main : voir les écarts ci-dessous.
 
 ## Périmètre V1 / V2
 
@@ -184,63 +158,19 @@ Le km actuel d'un véhicule **n'est pas stocké**. Il se déduit via la vue `veh
 
 Les maquettes sont faites et itérées dans **Claude Design** (projet MonGarage), en version mobile d'abord.
 
----
+## Écarts avec la mémoire
 
-# Conventions de code
+Le code existant est antérieur aux arbitrages du 2026-12-05. Ces écarts sont **connus et assumés** :
+le code neuf suit la mémoire, l'existant ne se migre que si Valentin le demande explicitement. Ne
+lance aucun renommage ni traduction de masse en passant.
 
-## TypeScript Best Practices
-
-- Use strict type checking
-- Prefer type inference when the type is obvious
-- Avoid the `any` type; use `unknown` when type is uncertain
-
-## Angular Best Practices
-
-- Always use standalone components over NgModules
-- Must NOT set `standalone: true` inside Angular decorators. It's the default in Angular v20+.
-- Do NOT set `changeDetection: ChangeDetectionStrategy.OnPush` explicitly. `OnPush` is the default in Angular v22+.
-- Use signals for state management
-- Implement lazy loading for feature routes
-- Do NOT use the `@HostBinding` and `@HostListener` decorators. Put host bindings inside the `host` object of the `@Component` or `@Directive` decorator instead
-- Use `NgOptimizedImage` for all static images.
-  - `NgOptimizedImage` does not work for inline base64 images.
-
-## Accessibility Requirements
-
-- It MUST pass all AXE checks.
-- It MUST follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
-
-### Components
-
-- Keep components small and focused on a single responsibility
-- Use `input()` and `output()` functions instead of decorators
-- Use `model()` for two-way bound properties with `[(prop)]` syntax instead of pairing `input()` with `output()`
-- Use `computed()` for derived state
-- Use `linkedSignal()` for state derived from multiple reactive sources that must stay synchronized
-- Prefer inline templates for small components
-- Prefer Signal Forms (`@angular/forms/signals`) for new forms. They are stable in Angular v22+ and provide signal-based state, type-safe field access, and schema-based validation
-- When not using Signal Forms, prefer Reactive forms instead of Template-driven ones
-- Do NOT use `ngClass`, use `class` bindings instead
-- Do NOT use `ngStyle`, use `style` bindings instead
-- When using external templates/styles, use paths relative to the component TS file.
-
-## State Management
-
-- Use signals for local component state
-- Use `computed()` for derived state
-- Keep state transformations pure and predictable
-- Do NOT use `mutate` on signals, use `update` or `set` instead
-
-## Templates
-
-- Keep templates simple and avoid complex logic
-- Use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`, `*ngFor`, `*ngSwitch`
-- Use the async pipe to handle observables
-- Do not assume globals like (`new Date()`) are available.
-
-## Services
-
-- Design services around a single responsibility
-- Use the `providedIn: 'root'` option for singleton services
-- Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
-- Use the `inject()` function instead of constructor injection
+- Composants en `*.component.ts` / `LoginComponent` au lieu de `login.ts` / `Login`.
+- Commentaires et descriptions de specs en français au lieu de l'anglais.
+- Imports relatifs (jusqu'à `../../../`) : les alias `@core/*`, `@features/*`, `@shared/*`, `@env`
+  ne sont pas encore déclarés dans `tsconfig.json`.
+- Pas de `public` explicite sur l'API des services.
+- `/supabase` est encore dans le `.gitignore`, donc les migrations ne sont pas suivies par Git.
+  La CLI Supabase n'est pas installée et `database.types.ts` est écrit à la main.
+- `AuthService` écrit son stub Supabase dans le spec plutôt que dans `core/mocks/`.
+- Polices chargées depuis `index.html` au lieu d'être auto-hébergées.
+- `.prettierrc` local redondant avec la clé `prettier` de `package.json`, qui gagne.
