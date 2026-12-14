@@ -1,7 +1,6 @@
 @use 'theme' as *;
 
-// Coquille de l'app : la navbar / barre d'onglets et le conteneur de contenu
-// viendront s'empiler ici.
+// Colonne pleine hauteur dont `Shell` et l'écran de connexion sont les enfants.
 :host {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,41 @@
+<span class="navbar__logo">MonGarage</span>
+
+<nav class="navbar__nav" aria-label="Navigation principale">
+  <ul class="navbar__links" role="list">
+    @for (item of navItems; track item.path) {
+      <li>
+        <a
+          class="navbar__link"
+          routerLinkActive="navbar__link--active"
+          ariaCurrentWhenActive="page"
+          [routerLink]="item.path"
+          [routerLinkActiveOptions]="item.activeOptions"
+          >{{ item.label }}</a
+        >
+      </li>
+    }
+  </ul>
+</nav>
+
+<div class="navbar__account" #account>
+  <span class="navbar__email">{{ email() }}</span>
+
+  <button
+    class="navbar__account-toggle"
+    #accountToggle
+    type="button"
+    aria-label="Mon compte"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-controls]="menuOpen() ? 'navbar-account-menu' : null"
+    (click)="toggleMenu()"
+  >
+    <span class="navbar__avatar" aria-hidden="true">{{ initials() }}</span>
+  </button>
+
+  @if (menuOpen()) {
+    <div class="navbar__menu" id="navbar-account-menu">
+      <p class="navbar__menu-email">{{ email() }}</p>
+      <button class="navbar__signout" type="button" (click)="signOut()">Se déconnecter</button>
+    </div>
+  }
+</div>

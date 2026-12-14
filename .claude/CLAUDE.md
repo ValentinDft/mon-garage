@@ -39,6 +39,7 @@ src/app/
 │   ├── services/     supabase, auth, vehicle, fuel-log, expense,
 │   │                 maintenance, reminder, stats (V2)
 │   ├── guards/       auth.guard.ts
+│   ├── mocks/        doubles des specs — auth.service.mock.ts
 │   └── models/       vehicle, fuel-log, expense, recurring-expense,
 │                     maintenance, reminder, profile
 ├── features/
@@ -49,10 +50,14 @@ src/app/
 │   │                 maintenance, reminder
 │   └── stats/        V2 — km-chart, conso-chart, cost-breakdown-chart
 └── shared/
-    ├── components/   bottom-nav, navbar, badge, conso-gauge (CSS),
-    │                 bottom-sheet, skeleton
+    ├── components/   shell (coquille + NAV_ITEMS), navbar, bottom-nav,
+    │                 badge, conso-gauge (CSS), bottom-sheet, skeleton
     └── pipes/        consoUnit, costPerKm, timeAgo
 ```
+
+`shell` est la coquille des pages protégées : navbar en haut, `<main>` au milieu, barre d'onglets
+en bas. C'est elle qui porte la définition de la navigation (`NAV_ITEMS`, dans ses `constants/`),
+consommée par `navbar` et `bottom-nav` — un libellé long pour la navbar, un court pour les onglets.
 
 ## Routes
 
@@ -65,6 +70,11 @@ src/app/
 /garage/:id/stats  Stats            protégée — V2
 ```
 
+Toutes les routes protégées sont **enfants d'une route parente** qui monte `Shell` et porte
+`canActivate: [authGuard]` : le guard ne s'écrit qu'une fois, la coquille n'est montée qu'une fois,
+et `/login` — qui reste à la racine — s'affiche nu, sans navbar ni barre d'onglets. Aucune
+condition sur la session dans un template.
+
 `auth.guard.ts` redirige vers `/login` en l'absence de session Supabase, en passant la page
 demandée en `redirectTo`.
 
@@ -72,28 +82,51 @@ demandée en `redirectTo`.
 
 Direction visuelle : **garage vintage / Americana** — plaque émaillée vieillie, enseigne de station-service d'époque, chaleureux, avec des chiffres qui restent lisibles.
 
-| Fichier                        | Contenu                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------- |
-| `src/styles/_variables.scss`   | tokens : couleurs, typo, formes, espacements, ombres, z-index, durées                       |
-| `src/styles/_breakpoints.scss` | `$bp-tablet`/`$bp-desktop` + mixins `tablet`, `desktop`, `from($w)`                         |
-| `src/styles/_mixins.scss`      | motifs : `card`, `badge`, `alert`, `accent-bar`, `focus-ring`, `tap-target`, `bottom-sheet` |
-| `src/styles/_reset.scss`       | reset, base document, focus visible, `prefers-reduced-motion`                               |
-| `src/styles/_typography.scss`  | titres, chiffres en `tabular-nums`, utilitaires `u-*`                                       |
+| Fichier                        | Contenu                                                                                                              |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `src/styles/_variables.scss`   | tokens : couleurs, typo, formes, espacements, ombres, z-index, durées                                                |
+| `src/styles/_breakpoints.scss` | `$bp-tablet`/`$bp-desktop` + mixins `tablet`, `desktop`, `from($w)`                                                  |
+| `src/styles/_mixins.scss`      | motifs : `card`, `badge`, `alert`, `accent-bar`, `focus-ring`, `tap-target`, `bottom-sheet`, `safe-area-top/-bottom` |
+| `src/styles/_reset.scss`       | reset, base document, focus visible, `prefers-reduced-motion`                                                        |
+| `src/styles/_typography.scss`  | titres, chiffres en `tabular-nums`, utilitaires `u-*`                                                                |
 
 - Palette : fond ivoire `$color-bg` `#f4e9d8`, cards `$color-bg-card` `#efe1c9`, vert atelier `$color-primary` `#2b3d2f`, rouille `$color-accent` `#c1502e`, chrome `$color-chrome` `#8a8d91`. Texte `#2a2420` / `#5c5246` / `#6d6456`. Statuts : `$color-status-ok` `#4f6f45`, `-soon` `#b1492a`, `-overdue` `#8c2f20`.
 - **Rouille : deux tokens.** `$color-accent` `#c1502e` pour les surfaces, liserés et l'anneau de focus (3,93:1, au-dessus du seuil de 3:1) ; `$color-accent-text` `#9c3f23` dès que le rouille est **écrit** — assombri pour tenir 4,5:1 jusque sur le fond d'alerte, le plus sombre où il peut atterrir. `$color-text-muted` et `$color-status-soon` sont assombris pour la même raison.
 - Typo : `$font-display` (Bebas Neue) pour le logo et les titres de page, avec `letter-spacing` large — c'est ce qui donne le rendu enseigne. `$font-sans` (Inter) partout ailleurs, corps à 13px. Les chiffres clés passent par le mixin `numeric` (`tabular-nums`).
 - Les couleurs d'accent de véhicule viennent de `core/utils/vehicle-colors.ts` (`getVehicleColor(index)`) et se posent en custom property `--vehicle-accent`, consommée par le mixin `accent-bar`.
-- Sur fond vert atelier, utiliser `focus-ring($on-dark: true)` : le rouille n'y tient pas le ratio de 3:1.
-- `viewport-fit=cover` dans `index.html` est indispensable pour que `env(safe-area-inset-bottom)` remonte sous la barre d'onglets.
-- **Source de vérité** : page Notion « 🎨 Design & tokens » du projet MonGarage. Circuit : maquette Claude Design → page Notion → `_variables.scss`. Jamais l'inverse. Les écarts assumés sont documentés en tête de `_variables.scss`, à backporter dans Notion.
+- Sur fond vert atelier, utiliser `focus-ring($on-dark: true)` : le rouille n'y tient pas le ratio de 3:1. Le texte y a aussi ses deux tokens : `$color-text-on-primary` (ivoire plein, 9,56:1) et `$color-text-on-primary-muted` (ivoire à 62%, 4,81:1) pour les liens de navigation inactifs — le 55% des maquettes n'y était qu'à 4,15:1.
+- `$color-bg-avatar` est le rouille assombri posé **en fond** de l'avatar de la navbar, les initiales étant écrites en ivoire dessus. Même valeur que `$color-accent-text`, rôle différent : le rouille de marque n'y tiendrait que 3,89:1.
+- `viewport-fit=cover` dans `index.html` est indispensable pour que `env(safe-area-inset-bottom)` remonte sous la barre d'onglets, et `env(safe-area-inset-top)` sous la navbar en PWA installée.
+- **Source de vérité** : page Notion « 🎨 Design & tokens » du projet MonGarage. Circuit : maquette Claude Design → page Notion → `_variables.scss`. Jamais l'inverse.
+
+### À backporter dans la page Notion
+
+Les justifications de contraste restent en commentaire dans `_variables.scss`, à côté du token qu'elles expliquent. Les écarts avec la page Notion, eux, se suivent ici.
+
+| Token                          | Écart                                                             |
+| ------------------------------ | ----------------------------------------------------------------- |
+| `$color-bg-input`              | nouveau — fond des champs, `#fffdf8`                              |
+| `$color-primary-hover`         | nouveau — hover du bouton principal, `#22301f`                    |
+| `$font-size-hero` / `-lg`      | nouveau — logo de l'écran de connexion, 56 / 68px                 |
+| `$letter-spacing-wide`         | nouveau — labels en capitales et boutons, 0.14em                  |
+| `$radius-input`                | 8px → 10px, les maquettes alignent champs et cards                |
+| `$bottom-nav-height`           | nouveau — barre d'onglets, 74px                                   |
+| `$color-text-on-primary-muted` | nouveau — ivoire à 62% sur le vert, 55% aux maquettes (4,15:1)    |
+| `$color-bg-avatar`             | nouveau — rouille assombri sous les initiales de l'avatar         |
+| `$color-border-control`        | nouveau — `#6b6e72`, le chrome ne se détache pas assez d'un champ |
+| `$color-text-muted`            | `#8a7f6e` → `#6d6456` (3,28:1 → 4,85:1)                           |
+| `$color-status-soon`           | `#c1502e` → `#b1492a` (3,93:1 → 4,54:1)                           |
+| `$color-accent-text`           | `#b1492a` → `#9c3f23` (3,80:1 sur alerte → 4,66:1)                |
+
+Les cinq premières lignes viennent des maquettes « M1 / 01 · Connexion », qui tranchent sur le cadrage initial — la page Notion le dit elle-même : en cas d'écart, les maquettes gagnent. Les quatre dernières, plus `$color-border-control`, sont des corrections de contraste calculées sur le composant réel.
 
 ## Responsive
 
 `$bp-tablet: 768px` (navbar horizontale, grille 2 colonnes), `$bp-desktop: 1200px` (grille 3 colonnes, graphiques détaillés).
 
-- Sous 768px : `BottomNav` (barre d'onglets fixe en bas : Tableau de bord / Garage / Stats), formulaires en **bottom sheet** (jamais en modal centrée), cards véhicule en une colonne, FAB « Ajouter un plein ».
-- Au-dessus : `NavBar` horizontale, grille 2-3 colonnes, formulaires en modal centrée.
+- Sous 768px : `BottomNav` (barre d'onglets fixe en bas : Bord / Garage, plus Stats en V2), formulaires en **bottom sheet** (jamais en modal centrée), cards véhicule en une colonne, FAB « Ajouter un plein ».
+- Au-dessus : `Navbar` horizontale (les liens apparaissent à côté du logo, les onglets disparaissent), grille 2-3 colonnes, formulaires en modal centrée.
+- **La bascule est une media query, jamais une détection JS** : les deux composants de navigation sont toujours dans le DOM, c'est le CSS qui en masque un. Rien ne mesure la largeur de la fenêtre en TypeScript.
 - Champs numériques avec `inputmode="decimal"`.
 - Graphiques simplifiés sur petit écran (moins de points, légende sous le graphe).
 
@@ -164,13 +197,16 @@ Le code existant est antérieur aux arbitrages du 2026-12-05. Ces écarts sont *
 le code neuf suit la mémoire, l'existant ne se migre que si Valentin le demande explicitement. Ne
 lance aucun renommage ni traduction de masse en passant.
 
-- Composants en `*.component.ts` / `LoginComponent` au lieu de `login.ts` / `Login`.
-- Commentaires et descriptions de specs en français au lieu de l'anglais.
+- **Auth et dashboard** (écrits avant les arbitrages) : composants en `*.component.ts` /
+  `LoginComponent` au lieu de `login.ts` / `Login`, commentaires et descriptions de specs en
+  français au lieu de l'anglais. Le code écrit depuis — `shell`, `navbar`, `bottom-nav`,
+  `garage-list` — suit la mémoire, d'où un repo bilingue le temps que l'existant soit repris.
 - Imports relatifs (jusqu'à `../../../`) : les alias `@core/*`, `@features/*`, `@shared/*`, `@env`
   ne sont pas encore déclarés dans `tsconfig.json`.
 - Pas de `public` explicite sur l'API des services.
 - `/supabase` est encore dans le `.gitignore`, donc les migrations ne sont pas suivies par Git.
   La CLI Supabase n'est pas installée et `database.types.ts` est écrit à la main.
-- `AuthService` écrit son stub Supabase dans le spec plutôt que dans `core/mocks/`.
+- `auth.service.spec.ts` écrit son stub Supabase dans le spec plutôt que dans `core/mocks/`, qui
+  existe désormais (`auth.service.mock.ts`).
 - Polices chargées depuis `index.html` au lieu d'être auto-hébergées.
 - `.prettierrc` local redondant avec la clé `prettier` de `package.json`, qui gagne.

@@ -1,0 +1,170 @@
+@use 'theme' as *;
+
+$bar-block-size: 64px;
+$avatar-size: 36px;
+$active-rule-width: 2px;
+$menu-min-inline-size: 13rem;
+
+:host {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: $z-nav;
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  border-block-end: $navbar-accent-height solid $color-accent;
+
+  // The notch adds to the bar rather than eating into it: in `border-box`,
+  // the padding of `safe-area-top` would count against a bare
+  // `min-block-size` and the bar would lose its height in an installed PWA.
+  min-block-size: calc(#{$bar-block-size} + env(safe-area-inset-top, 0px));
+  padding-inline: $space-md;
+  background-color: $color-primary;
+
+  @include safe-area-top;
+
+  @include tablet {
+    gap: $space-xl;
+    padding-inline: $space-lg;
+  }
+}
+
+.navbar__logo {
+  @include display-title($font-size-display, $letter-spacing-display);
+
+  color: $color-text-on-primary;
+}
+
+.navbar__nav {
+  display: none;
+
+  @include tablet {
+    display: block;
+  }
+}
+
+.navbar__links {
+  display: flex;
+  gap: $space-lg;
+}
+
+.navbar__link {
+  position: relative;
+  border-block-end: $active-rule-width solid transparent;
+  padding-block-end: $space-xxs;
+  color: $color-text-on-primary-muted;
+  font-size: $font-size-label;
+  letter-spacing: $letter-spacing-wide;
+
+  // No underline, unlike a link inside a paragraph: the active entry is told
+  // apart by its rule, its brightness and `aria-current`, so the information
+  // is never carried by colour alone.
+  text-decoration: none;
+  text-transform: uppercase;
+
+  // The hit area of an inline `<a>` follows the font metrics, so about 20px
+  // tall. This layer brings it to 44px without moving the rule, which has to
+  // stay against the text.
+  &::after {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    block-size: $tap-target-min;
+    translate: 0 -50%;
+    content: '';
+  }
+
+  &--active {
+    border-block-end-color: $color-accent;
+    color: $color-text-on-primary;
+  }
+
+  &:focus-visible {
+    @include focus-ring($on-dark: true);
+  }
+}
+
+// Stretched to the full height of the bar so the menu can hang from it.
+.navbar__account {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: $space-xs;
+  margin-inline-start: auto;
+}
+
+.navbar__email {
+  display: none;
+  color: $color-text-on-primary-muted;
+  font-size: $font-size-meta;
+
+  @include tablet {
+    display: block;
+  }
+}
+
+.navbar__account-toggle {
+  @include tap-target;
+
+  display: grid;
+  place-items: center;
+
+  &:focus-visible {
+    @include focus-ring($on-dark: true);
+  }
+}
+
+.navbar__avatar {
+  @include display-title($font-size-card-title, $letter-spacing-title);
+
+  display: grid;
+  place-items: center;
+  border: $border-width solid $color-border-strong;
+  border-radius: 50%;
+  inline-size: $avatar-size;
+  block-size: $avatar-size;
+  background-color: $color-bg-avatar;
+  color: $color-text-on-primary;
+}
+
+.navbar__menu {
+  @include card;
+
+  position: absolute;
+
+  // Just below the rust rule, which sits outside the content box of the bar.
+  inset-block-start: calc(100% + #{$navbar-accent-height});
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  min-inline-size: $menu-min-inline-size;
+  padding: $space-sm;
+  box-shadow: $shadow-raised;
+}
+
+.navbar__menu-email {
+  @include label;
+  @include truncate;
+
+  border-block-end: $border-width solid $color-border;
+  padding-block-end: $space-xs;
+}
+
+.navbar__signout {
+  @include tap-target;
+
+  border-radius: $radius-input;
+  padding-inline: $space-sm;
+  color: $color-accent-text;
+  font-size: $font-size-label;
+  letter-spacing: $letter-spacing-wide;
+  text-align: start;
+  text-transform: uppercase;
+  transition: background-color $duration-fast $easing-standard;
+
+  &:hover {
+    background-color: $color-bg-hover;
+  }
+}

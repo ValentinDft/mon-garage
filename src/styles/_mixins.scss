@@ -141,6 +141,12 @@
   padding-block-end: calc(#{$extra} + env(safe-area-inset-bottom, 0px));
 }
 
+/// Réserve la hauteur de la barre d'état iOS sous une barre fixée en haut :
+/// en PWA installée, elle se superpose au contenu.
+@mixin safe-area-top($extra: 0px) {
+  padding-block-start: calc(#{$extra} + env(safe-area-inset-top, 0px));
+}
+
 /// Bottom sheet : monte depuis le bas, coins arrondis en haut uniquement.
 @mixin bottom-sheet {
   border-radius: $radius-app $radius-app 0 0;

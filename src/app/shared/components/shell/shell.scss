@@ -1,0 +1,25 @@
+@use 'theme' as *;
+
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.shell__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: $content-max-width;
+  margin-inline: auto;
+  padding: $space-md $space-md 0;
+
+  // The tab bar is fixed, so the page has to leave room for it — iPhone home
+  // indicator included — or its last rows end up underneath.
+  @include safe-area-bottom(calc(#{$bottom-nav-height} + #{$space-md}));
+
+  @include tablet {
+    padding: $space-xl;
+  }
+}

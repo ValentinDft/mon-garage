@@ -1,0 +1,15 @@
+@use 'theme' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+}
+
+.garage-list__title {
+  color: $color-primary;
+}
+
+.garage-list__note {
+  @include label;
+}

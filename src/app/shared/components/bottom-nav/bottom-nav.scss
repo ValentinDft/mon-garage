@@ -1,0 +1,73 @@
+@use 'theme' as *;
+
+$icon-size: 26px;
+$icon-stroke-width: 1.6px;
+
+:host {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: $z-nav;
+  border-block-start: $navbar-accent-height solid $color-accent;
+  background-color: $color-primary;
+
+  // The iPhone home indicator sits right under the bar: without this padding
+  // the labels end up behind it.
+  @include safe-area-bottom;
+
+  @include tablet {
+    display: none;
+  }
+}
+
+.bottom-nav__tabs {
+  display: flex;
+  min-block-size: $bottom-nav-height;
+}
+
+.bottom-nav__item {
+  display: flex;
+  flex: 1;
+}
+
+.bottom-nav__tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-xxs;
+  color: $color-text-on-primary-muted;
+  text-decoration: none;
+
+  &--active {
+    color: $color-text-on-primary;
+
+    // Brightness alone would carry the active tab by colour: the heavier
+    // label is the second cue, `aria-current` the third.
+    font-weight: $font-weight-semibold;
+  }
+
+  &:focus-visible {
+    @include focus-ring($on-dark: true);
+
+    // Inwards, or the ring is clipped by the edge of the screen.
+    outline-offset: -$focus-ring-offset;
+  }
+}
+
+.bottom-nav__icon {
+  inline-size: $icon-size;
+  block-size: $icon-size;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: $icon-stroke-width;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bottom-nav__label {
+  font-size: $font-size-badge;
+  letter-spacing: $letter-spacing-title;
+  text-transform: uppercase;
+}

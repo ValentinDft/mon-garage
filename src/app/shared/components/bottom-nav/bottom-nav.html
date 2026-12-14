@@ -1,0 +1,18 @@
+<ul class="bottom-nav__tabs" role="list">
+  @for (item of navItems; track item.path) {
+    <li class="bottom-nav__item">
+      <a
+        class="bottom-nav__tab"
+        routerLinkActive="bottom-nav__tab--active"
+        ariaCurrentWhenActive="page"
+        [routerLink]="item.path"
+        [routerLinkActiveOptions]="item.activeOptions"
+      >
+        <svg class="bottom-nav__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path [attr.d]="item.icon" />
+        </svg>
+        <span class="bottom-nav__label">{{ item.shortLabel }}</span>
+      </a>
+    </li>
+  }
+</ul>
