@@ -21,6 +21,12 @@ jobs:
 
       - run: npm ci
 
+      # environment.ts porte les clés Supabase et n'est pas suivi par Git. Le
+      # modèle commité suffit à compiler et à jouer les specs, qui ne joignent
+      # jamais un vrai projet.
+      - name: Configure environment
+        run: cp src/environments/environment.example.ts src/environments/environment.ts
+
       - name: Lint
         run: npm run lint
 
