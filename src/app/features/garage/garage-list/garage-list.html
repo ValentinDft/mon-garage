@@ -1,2 +1,33 @@
-<h1 class="garage-list__title">Garage</h1>
-<p class="garage-list__note">La liste des véhicules arrive en phase 2.</p>
+<header class="garage-list__header">
+  <h1 class="garage-list__title">Garage</h1>
+
+  <button class="garage-list__add" type="button" (click)="add()">Ajouter un véhicule</button>
+</header>
+
+@if (loading()) {
+  <p class="garage-list__note">Chargement du garage…</p>
+} @else if (loadError(); as message) {
+  <p class="garage-list__alert" role="alert">
+    {{ message }}
+    <button class="garage-list__retry" type="button" (click)="load()">Réessayer</button>
+  </p>
+} @else if (vehicles().length === 0) {
+  <p class="garage-list__note">Aucun véhicule pour le moment.</p>
+} @else {
+  <ul class="garage-list__vehicles" role="list">
+    @for (vehicle of vehicles(); track vehicle.id) {
+      <li>
+        <button class="garage-list__vehicle" type="button" (click)="edit(vehicle)">
+          <span class="garage-list__vehicle-name">{{ vehicle.make }} {{ vehicle.model }}</span>
+          <span class="garage-list__vehicle-km">{{ vehicle.currentKm }} km</span>
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+<p class="garage-list__note">Les cards véhicule arrivent avec MG-13.</p>
+
+@if (formOpen()) {
+  <app-vehicle-form [vehicle]="editing()" (saved)="closeForm()" (dismissed)="closeForm()" />
+}

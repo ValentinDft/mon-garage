@@ -1,0 +1,88 @@
+@use 'theme' as *;
+
+.vehicle-form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+}
+
+.vehicle-form__alert {
+  @include alert($color-accent);
+
+  color: $color-accent-text;
+}
+
+// Two fields side by side from the tablet up; stacked on a phone, where a
+// half-width date input is unusable.
+.vehicle-form__row {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+
+  @include tablet {
+    flex-direction: row;
+
+    > * {
+      flex: 1;
+    }
+  }
+}
+
+.vehicle-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+}
+
+.vehicle-form__label {
+  color: $color-text-secondary;
+  font-size: $font-size-meta;
+  letter-spacing: $letter-spacing-wide;
+  text-transform: uppercase;
+}
+
+.vehicle-form__input {
+  @include tap-target;
+
+  border: $border-width solid $color-border-control;
+  border-radius: $radius-input;
+  padding-inline: $space-sm;
+  background-color: $color-bg-input;
+  color: $color-text-primary;
+
+  // 17px: under 16px, Safari iOS zooms on the field at focus and never undoes
+  // it — the sheet is used standing at a counter, on a phone.
+  font-size: $font-size-figure;
+}
+
+.vehicle-form__error {
+  color: $color-accent-text;
+  font-size: $font-size-meta;
+}
+
+.vehicle-form__hint {
+  @include label;
+
+  font-size: $font-size-meta;
+}
+
+.vehicle-form__submit {
+  @include tap-target;
+  @include display-title($font-size-title, $letter-spacing-wide);
+
+  margin-block-start: $space-xs;
+  border-radius: $radius-input;
+  padding: $space-sm $space-md;
+  background-color: $color-primary;
+  color: $color-text-on-primary;
+  transition: background-color $duration-fast $easing-standard;
+
+  &:hover:not(:disabled) {
+    background-color: $color-primary-hover;
+  }
+
+  // No colour change while submitting: the label carries the state instead.
+  &:disabled {
+    cursor: progress;
+  }
+}

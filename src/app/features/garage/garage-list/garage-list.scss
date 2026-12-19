@@ -6,8 +6,79 @@
   gap: $space-md;
 }
 
+.garage-list__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+}
+
 .garage-list__title {
   color: $color-primary;
+}
+
+.garage-list__add {
+  @include tap-target;
+
+  border: $border-width solid $color-border-control;
+  border-radius: $radius-input;
+  padding-inline: $space-sm;
+  color: $color-accent-text;
+  font-size: $font-size-label;
+  letter-spacing: $letter-spacing-wide;
+  text-transform: uppercase;
+}
+
+.garage-list__alert {
+  @include alert($color-accent);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  flex-wrap: wrap;
+  color: $color-accent-text;
+}
+
+.garage-list__retry {
+  @include tap-target;
+
+  border: $border-width solid $color-border-control;
+  border-radius: $radius-input;
+  padding-inline: $space-sm;
+  color: $color-accent-text;
+  font-size: $font-size-label;
+  letter-spacing: $letter-spacing-wide;
+  text-transform: uppercase;
+}
+
+.garage-list__vehicles {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+}
+
+.garage-list__vehicle {
+  @include card;
+  @include tap-target;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  inline-size: 100%;
+  padding: $space-sm $space-md;
+  text-align: start;
+}
+
+.garage-list__vehicle-name {
+  font-weight: $font-weight-medium;
+}
+
+.garage-list__vehicle-km {
+  @include numeric($font-size-body);
+
+  color: $color-text-secondary;
 }
 
 .garage-list__note {

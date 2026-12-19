@@ -1,0 +1,90 @@
+@use 'theme' as *;
+
+$panel-max-inline-size: 32rem;
+$handle-inline-size: 44px;
+$handle-block-size: 4px;
+$close-icon-size: 20px;
+$close-icon-stroke-width: 1.8px;
+
+.bottom-sheet__dialog {
+  @include bottom-sheet;
+
+  // The dialog box *is* the panel: stuck to the bottom edge on a phone,
+  // centred once there is room for a modal.
+  margin: auto auto 0;
+  border: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  padding: 0;
+  color: inherit;
+
+  &::backdrop {
+    background-color: $color-overlay;
+  }
+
+  @include tablet {
+    margin: auto;
+    border-radius: $radius-app;
+    inline-size: min(#{$panel-max-inline-size}, 100% - #{$space-xl});
+  }
+}
+
+.bottom-sheet__panel {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  padding: $space-sm $space-md;
+
+  @include safe-area-bottom($space-md);
+
+  @include tablet {
+    gap: $space-lg;
+    padding: $space-lg;
+    padding-block-end: $space-lg;
+  }
+}
+
+// Grab handle of the sheet; on a modal there is nothing to drag, so it goes.
+.bottom-sheet__handle {
+  align-self: center;
+  border-radius: $radius-badge;
+  inline-size: $handle-inline-size;
+  block-size: $handle-block-size;
+  background-color: $color-border-strong;
+
+  @include tablet {
+    display: none;
+  }
+}
+
+.bottom-sheet__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-md;
+}
+
+.bottom-sheet__heading {
+  @include display-title($font-size-title, $letter-spacing-title);
+
+  color: $color-primary;
+}
+
+.bottom-sheet__close {
+  @include tap-target;
+
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: $radius-input;
+  color: $color-text-secondary;
+
+  svg {
+    inline-size: $close-icon-size;
+    block-size: $close-icon-size;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: $close-icon-stroke-width;
+    stroke-linecap: round;
+  }
+}

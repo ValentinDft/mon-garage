@@ -1,0 +1,23 @@
+<dialog
+  class="bottom-sheet__dialog"
+  #dialog
+  closedby="any"
+  aria-labelledby="bottom-sheet-heading"
+  (close)="onClose()"
+>
+  <div class="bottom-sheet__panel">
+    <span class="bottom-sheet__handle" aria-hidden="true"></span>
+
+    <header class="bottom-sheet__header">
+      <h2 class="bottom-sheet__heading" id="bottom-sheet-heading">{{ heading() }}</h2>
+
+      <button class="bottom-sheet__close" type="button" aria-label="Fermer" (click)="close()">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6 18 18M18 6 6 18" />
+        </svg>
+      </button>
+    </header>
+
+    <ng-content />
+  </div>
+</dialog>

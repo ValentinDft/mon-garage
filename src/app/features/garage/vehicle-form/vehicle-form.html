@@ -1,0 +1,141 @@
+<app-bottom-sheet
+  [heading]="editing() ? 'Modifier le véhicule' : 'Ajouter un véhicule'"
+  (dismissed)="dismissed.emit()"
+>
+  <form
+    class="vehicle-form"
+    novalidate
+    [formRoot]="vehicleForm"
+    [attr.aria-busy]="vehicleForm().submitting() ? 'true' : null"
+  >
+    @if (saveError(); as message) {
+      <p class="vehicle-form__alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="vehicle-form__field">
+      <label class="vehicle-form__label" for="vehicle-make">Marque</label>
+      <input
+        id="vehicle-make"
+        class="vehicle-form__input"
+        type="text"
+        autocomplete="off"
+        [formField]="vehicleForm.make"
+        [attr.aria-invalid]="makeError() ? 'true' : null"
+        [attr.aria-describedby]="makeError() ? 'vehicle-make-error' : null"
+      />
+      @if (makeError(); as message) {
+        <p class="vehicle-form__error" id="vehicle-make-error">{{ message }}</p>
+      }
+    </div>
+
+    <div class="vehicle-form__field">
+      <label class="vehicle-form__label" for="vehicle-model">Modèle</label>
+      <input
+        id="vehicle-model"
+        class="vehicle-form__input"
+        type="text"
+        autocomplete="off"
+        [formField]="vehicleForm.model"
+        [attr.aria-invalid]="modelError() ? 'true' : null"
+        [attr.aria-describedby]="modelError() ? 'vehicle-model-error' : null"
+      />
+      @if (modelError(); as message) {
+        <p class="vehicle-form__error" id="vehicle-model-error">{{ message }}</p>
+      }
+    </div>
+
+    <div class="vehicle-form__field">
+      <label class="vehicle-form__label" for="vehicle-plate">Immatriculation</label>
+      <input
+        id="vehicle-plate"
+        class="vehicle-form__input"
+        type="text"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        placeholder="AB-123-CD"
+        [formField]="vehicleForm.licensePlate"
+      />
+    </div>
+
+    <div class="vehicle-form__field">
+      <label class="vehicle-form__label" for="vehicle-fuel">Carburant</label>
+      <select id="vehicle-fuel" class="vehicle-form__input" [formField]="vehicleForm.fuelType">
+        <option value="gasoline">Essence</option>
+        <option value="diesel">Diesel</option>
+      </select>
+    </div>
+
+    <div class="vehicle-form__row">
+      <div class="vehicle-form__field">
+        <label class="vehicle-form__label" for="vehicle-purchase-date">Date d’achat</label>
+        <input
+          id="vehicle-purchase-date"
+          class="vehicle-form__input"
+          type="date"
+          [formField]="vehicleForm.purchaseDate"
+        />
+      </div>
+
+      <div class="vehicle-form__field">
+        <label class="vehicle-form__label" for="vehicle-purchase-price">Prix d’achat (€)</label>
+        <input
+          id="vehicle-purchase-price"
+          class="vehicle-form__input"
+          type="number"
+          inputmode="decimal"
+          step="0.01"
+          [formField]="vehicleForm.purchasePrice"
+          [attr.aria-invalid]="purchasePriceError() ? 'true' : null"
+          [attr.aria-describedby]="purchasePriceError() ? 'vehicle-purchase-price-error' : null"
+        />
+        @if (purchasePriceError(); as message) {
+          <p class="vehicle-form__error" id="vehicle-purchase-price-error">{{ message }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="vehicle-form__field">
+      <label class="vehicle-form__label" for="vehicle-purchase-km">Kilométrage à l’achat</label>
+      <input
+        id="vehicle-purchase-km"
+        class="vehicle-form__input"
+        type="number"
+        inputmode="decimal"
+        step="1"
+        [formField]="vehicleForm.purchaseKm"
+        [attr.aria-invalid]="purchaseKmError() ? 'true' : null"
+        [attr.aria-describedby]="purchaseKmError() ? 'vehicle-purchase-km-error' : null"
+      />
+      @if (purchaseKmError(); as message) {
+        <p class="vehicle-form__error" id="vehicle-purchase-km-error">{{ message }}</p>
+      }
+    </div>
+
+    <div class="vehicle-form__field">
+      <label class="vehicle-form__label" for="vehicle-inspection">
+        Dernier contrôle technique
+      </label>
+      <input
+        id="vehicle-inspection"
+        class="vehicle-form__input"
+        type="date"
+        aria-describedby="vehicle-inspection-hint"
+        [formField]="vehicleForm.lastInspectionDate"
+      />
+      <p class="vehicle-form__hint" id="vehicle-inspection-hint">
+        Sert à calculer l’échéance du prochain contrôle. Sans date, elle part de la date d’achat.
+      </p>
+    </div>
+
+    <button class="vehicle-form__submit" type="submit" [disabled]="vehicleForm().submitting()">
+      @if (vehicleForm().submitting()) {
+        Enregistrement…
+      } @else if (editing()) {
+        Enregistrer
+      } @else {
+        Ajouter au garage
+      }
+    </button>
+  </form>
+</app-bottom-sheet>

@@ -20,14 +20,14 @@ Web app de suivi automobile : un tracker **gratuit** pour gérer son garage, sui
 
 ## Stack
 
-| Couche        | Technologie                               |
-| ------------- | ----------------------------------------- |
-| Frontend      | Angular 22 (standalone, signals), SCSS    |
-| Backend / BDD | Supabase (PostgreSQL + Auth + RLS)        |
-| PWA           | `@angular/pwa` (Service Worker)           |
-| Tests         | Vitest (`ng test`)                        |
-| Graphiques    | Chart.js / ng2-charts — **V2 uniquement** |
-| Hébergement   | Vercel ou Netlify                         |
+| Couche        | Technologie                                   |
+| ------------- | --------------------------------------------- |
+| Frontend      | Angular 22 (standalone, signals), SCSS        |
+| Backend / BDD | Supabase (PostgreSQL + Auth + RLS)            |
+| PWA           | `@angular/pwa` (Service Worker)               |
+| Tests         | Vitest (`ng test`), setup `src/test-setup.ts` |
+| Graphiques    | Chart.js / ng2-charts — **V2 uniquement**     |
+| Hébergement   | Vercel ou Netlify                             |
 
 Commandes : `npm start` (dev), `npm run build`, `npm test`, `npm run lint`, `npm run lint:styles`, `npm run format`.
 
@@ -50,7 +50,7 @@ src/app/
 │   ├── auth/         login, register
 │   ├── dashboard/    reminders-banner (« À surveiller »), vehicle-card
 │   ├── garage/       garage-list, vehicle-detail, et les bottom sheets :
-│   │                 add-vehicle, fuel-log, expense, recurring-expense,
+│   │                 vehicle-form, fuel-log, expense, recurring-expense,
 │   │                 maintenance, reminder
 │   └── stats/        V2 — km-chart, conso-chart, cost-breakdown-chart
 └── shared/
@@ -213,7 +213,13 @@ migrations suivies par Git, polices auto-hébergées. Il ne reste que ceci :
 - Les `.woff2` de `public/fonts/` sont redistribués sans le texte de la licence SIL OFL 1.1 qui les
   accompagne — voir le README du dossier.
 
-### Deux règles qui priment sur la mémoire
+### Trois règles qui priment sur la mémoire
+
+- **Les formulaires s'ouvrent dans `shared/components/bottom-sheet`**, bâtie sur le `<dialog>`
+  natif : piège à focus, Échap et voile viennent du navigateur plutôt que d'un panneau fait main.
+  La fermeture au clic extérieur passe par `closedby="any"`, ignoré sans dommage par un Safari
+  trop ancien. jsdom n'implémentant pas `<dialog>`, `src/test-setup.ts` bouche le trou pour les
+  specs — déclaré dans `angular.json` (`setupFiles`) et dans `tsconfig.spec.json`.
 
 - **Les mocks sont hors de la compilation de l'app** : `tsconfig.app.json` exclut `*.mock.ts` et
   `tsconfig.spec.json` les inclut, pour que `core/mocks/` puisse utiliser `vi` sans partir dans le
