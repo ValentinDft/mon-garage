@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 
-import { createAuthServiceMock } from '../../core/mocks/auth.service.mock';
-import { AuthService } from '../../core/services/auth.service';
-import { DashboardComponent } from './dashboard.component';
+import { createAuthServiceMock } from '@core/mocks/auth.service.mock';
+import { AuthService } from '@core/services/auth.service';
+import { Dashboard } from './dashboard';
 
 function setup() {
   const auth = createAuthServiceMock('valentin@example.com');
@@ -11,11 +11,11 @@ function setup() {
     providers: [{ provide: AuthService, useValue: auth.service }],
   });
 
-  return { fixture: TestBed.createComponent(DashboardComponent) };
+  return { fixture: TestBed.createComponent(Dashboard) };
 }
 
-describe('DashboardComponent', () => {
-  it('affiche l’utilisateur connecté', async () => {
+describe('Dashboard', () => {
+  it('shows the signed-in user', async () => {
     const { fixture } = setup();
     await fixture.whenStable();
 

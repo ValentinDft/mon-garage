@@ -31,6 +31,8 @@ Web app de suivi automobile : un tracker **gratuit** pour gérer son garage, sui
 
 Commandes : `npm start` (dev), `npm run build`, `npm test`, `npm run lint`, `npm run lint:styles`, `npm run format`.
 
+Alias de chemins déclarés dans `tsconfig.json` : `@core/*`, `@features/*`, `@shared/*`, `@env`. Tout import qui franchit une couche passe par eux ; le relatif est réservé aux fichiers du même dossier de composant.
+
 ## Structure
 
 ```
@@ -89,6 +91,7 @@ Direction visuelle : **garage vintage / Americana** — plaque émaillée vieill
 | `src/styles/_mixins.scss`      | motifs : `card`, `badge`, `alert`, `accent-bar`, `focus-ring`, `tap-target`, `bottom-sheet`, `safe-area-top/-bottom` |
 | `src/styles/_reset.scss`       | reset, base document, focus visible, `prefers-reduced-motion`                                                        |
 | `src/styles/_typography.scss`  | titres, chiffres en `tabular-nums`, utilitaires `u-*`                                                                |
+| `src/styles/_fonts.scss`       | `@font-face` locaux des `.woff2` de `public/fonts/`, avec leurs `unicode-range`                                      |
 
 - Palette : fond ivoire `$color-bg` `#f4e9d8`, cards `$color-bg-card` `#efe1c9`, vert atelier `$color-primary` `#2b3d2f`, rouille `$color-accent` `#c1502e`, chrome `$color-chrome` `#8a8d91`. Texte `#2a2420` / `#5c5246` / `#6d6456`. Statuts : `$color-status-ok` `#4f6f45`, `-soon` `#b1492a`, `-overdue` `#8c2f20`.
 - **Rouille : deux tokens.** `$color-accent` `#c1502e` pour les surfaces, liserés et l'anneau de focus (3,93:1, au-dessus du seuil de 3:1) ; `$color-accent-text` `#9c3f23` dès que le rouille est **écrit** — assombri pour tenir 4,5:1 jusque sur le fond d'alerte, le plus sombre où il peut atterrir. `$color-text-muted` et `$color-status-soon` sont assombris pour la même raison.
@@ -193,20 +196,25 @@ Les maquettes sont faites et itérées dans **Claude Design** (projet MonGarage)
 
 ## Écarts avec la mémoire
 
-Le code existant est antérieur aux arbitrages du 2026-12-05. Ces écarts sont **connus et assumés** :
-le code neuf suit la mémoire, l'existant ne se migre que si Valentin le demande explicitement. Ne
-lance aucun renommage ni traduction de masse en passant.
+Le repo a été réaligné sur la mémoire le 2026-12-14 : nommage des composants, langue des
+commentaires et des specs, alias de chemins, `public` explicite, mocks dans `core/mocks/`,
+migrations suivies par Git, polices auto-hébergées. Il ne reste que ceci :
 
-- **Auth et dashboard** (écrits avant les arbitrages) : composants en `*.component.ts` /
-  `LoginComponent` au lieu de `login.ts` / `Login`, commentaires et descriptions de specs en
-  français au lieu de l'anglais. Le code écrit depuis — `shell`, `navbar`, `bottom-nav`,
-  `garage-list` — suit la mémoire, d'où un repo bilingue le temps que l'existant soit repris.
-- Imports relatifs (jusqu'à `../../../`) : les alias `@core/*`, `@features/*`, `@shared/*`, `@env`
-  ne sont pas encore déclarés dans `tsconfig.json`.
-- Pas de `public` explicite sur l'API des services.
-- `/supabase` est encore dans le `.gitignore`, donc les migrations ne sont pas suivies par Git.
-  La CLI Supabase n'est pas installée et `database.types.ts` est écrit à la main.
-- `auth.service.spec.ts` écrit son stub Supabase dans le spec plutôt que dans `core/mocks/`, qui
-  existe désormais (`auth.service.mock.ts`).
-- Polices chargées depuis `index.html` au lieu d'être auto-hébergées.
-- `.prettierrc` local redondant avec la clé `prettier` de `package.json`, qui gagne.
+- **La CLI Supabase n'est pas installée**, donc `core/models/database.types.ts` est écrit à la
+  main, au format que `supabase gen types typescript` produirait. Les migrations de
+  `supabase/migrations/` sont versionnées mais n'ont jamais été rejouées par la CLI — elles ont été
+  appliquées à la main dans le SQL Editor.
+- **Les écarts de tokens ne sont pas encore reportés dans Notion** : la liste est plus haut, dans
+  la section Thème.
+- `src/main.ts` garde son `console.error` de bootstrap, donc un warning `no-console` au lint.
+  C'est le gestionnaire d'erreur du scaffolding Angular, dans une vraie branche d'échec.
+- Les `.woff2` de `public/fonts/` sont redistribués sans le texte de la licence SIL OFL 1.1 qui les
+  accompagne — voir le README du dossier.
+
+### Deux règles qui priment sur la mémoire
+
+- **Les mocks sont hors de la compilation de l'app** : `tsconfig.app.json` exclut `*.mock.ts` et
+  `tsconfig.spec.json` les inclut, pour que `core/mocks/` puisse utiliser `vi` sans partir dans le
+  bundle.
+- **Les commentaires de template sont interdits** (règle de la mémoire) : quand une subtilité doit
+  être expliquée, elle l'est dans le `.ts` ou le `.scss` du composant, jamais dans le `.html`.

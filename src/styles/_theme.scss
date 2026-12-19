@@ -1,9 +1,5 @@
-// Point d'entrée unique du thème pour les styles de composants.
-
-// `src/styles` est déclaré en `includePaths` dans angular.json, donc depuis
-// n'importe quel composant :
-//   @use 'theme' as *;
-//   .vehicle-card { @include card; padding: $space-md; }
+// Single entry point of the theme for component styles. `src/styles` is
+// declared in `includePaths`, so any component starts with `@use 'theme' as *;`.
 
 @forward 'variables';
 @forward 'breakpoints';

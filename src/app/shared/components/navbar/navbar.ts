@@ -2,8 +2,8 @@ import type { ElementRef } from '@angular/core';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
-import { AuthService } from '../../../core/services/auth.service';
-import { NAV_ITEMS } from '../shell/constants/nav-items.constant';
+import { AuthService } from '@core/services/auth.service';
+import { NAV_ITEMS } from '@shared/components/shell/constants/nav-items.constant';
 
 const LOGIN_PATH = '/login';
 

@@ -1,16 +1,15 @@
 /**
- * Modèle de configuration — à copier en `environment.ts`, qui n'est pas suivi
- * par git :
+ * Configuration template — to be copied as `environment.ts`, which git does
+ * not track:
  *
  *   cp src/environments/environment.example.ts src/environments/environment.ts
  *
- * Les deux valeurs se trouvent dans le dashboard Supabase, sous
- * Project Settings → API. Prendre la clé `anon` / `public`, jamais la clé
- * `service_role` : celle-ci contourne RLS et n'a rien à faire dans un bundle
- * front.
+ * Both values sit in the Supabase dashboard, under Project Settings → API.
+ * Take the `anon` / `public` key, never the `service_role` one: that one goes
+ * around RLS and has no business in a front-end bundle.
  *
- * La clé `anon` finit de toute façon dans le bundle livré au navigateur — c'est
- * assumé, sa sécurité repose entièrement sur les policies RLS.
+ * The `anon` key ends up in the bundle shipped to the browser anyway — that is
+ * assumed, its security rests entirely on the RLS policies.
  */
 export const environment = {
   supabase: {

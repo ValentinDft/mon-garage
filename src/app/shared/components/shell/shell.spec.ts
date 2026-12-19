@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
-import { createAuthServiceMock } from '../../../core/mocks/auth.service.mock';
-import { AuthService } from '../../../core/services/auth.service';
+import { createAuthServiceMock } from '@core/mocks/auth.service.mock';
+import { AuthService } from '@core/services/auth.service';
 import { Shell } from './shell';
 
 @Component({ template: 'Contenu de la page' })

@@ -1,5 +1,3 @@
-// Reset et styles de base du document.
-
 @use 'theme' as *;
 
 *,
@@ -15,12 +13,10 @@
 
 html {
   color-scheme: light;
-
-  // Hauteur de référence pour le `min-block-size: 100%` du body.
   block-size: 100%;
 
-  // Empêche iOS Safari de grossir le texte en paysage. Safari ne connaît que
-  // la version préfixée, d'où l'exception au linter.
+  // Keeps iOS Safari from inflating text in landscape. Safari only knows the
+  // prefixed property, hence the lint exception.
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -46,7 +42,6 @@ video {
   max-inline-size: 100%;
 }
 
-// Les contrôles de formulaire n'héritent pas de la police par défaut.
 button,
 input,
 select,
@@ -62,25 +57,24 @@ button {
   cursor: pointer;
 }
 
-// Rouille assombri : le rouille de marque ne tient pas 4,5:1 en texte.
-// Le soulignement est conservé pour ne pas porter l'information par la
-// seule couleur.
+// Darkened rust: the brand rust does not hold 4,5:1 as text. The underline is
+// kept so the information is never carried by colour alone.
 a {
   color: $color-accent-text;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
-// Safari retire le rôle `list` dès qu'on enlève les puces, donc VoiceOver
-// n'annonce plus « liste de 4 éléments ». Toute liste sémantique doit porter
-// `role="list"` dans son template — c'est le navigateur cible de la PWA.
+// Safari drops the `list` role as soon as the bullets are removed, so
+// VoiceOver no longer announces « list of 4 items ». Every semantic list has
+// to carry `role="list"` in its template — it is the PWA's target browser.
 ul,
 ol {
   list-style: none;
 }
 
-// Focus visible partout, au clavier comme au lecteur d'écran. Les composants
-// posés sur fond vert atelier surchargent avec `focus-ring($on-dark: true)`.
+// Visible focus everywhere. Components sitting on the workshop green override
+// it with `focus-ring($on-dark: true)`.
 :focus-visible {
   @include focus-ring;
 }

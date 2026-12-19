@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-import { NAV_ITEMS } from '../shell/constants/nav-items.constant';
+import { NAV_ITEMS } from '@shared/components/shell/constants/nav-items.constant';
 
 /**
  * Tab bar fixed to the bottom of the screen, on phones only: a media query

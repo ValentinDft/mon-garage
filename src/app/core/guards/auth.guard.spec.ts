@@ -7,7 +7,7 @@ import type {
 } from '@angular/router';
 import { provideRouter, Router } from '@angular/router';
 
-import { AuthService } from '../services/auth.service';
+import { AuthService } from '@core/services/auth.service';
 import { authGuard } from './auth.guard';
 
 const route = {} as ActivatedRouteSnapshot;
@@ -18,8 +18,11 @@ function stateFor(url: string): RouterStateSnapshot {
 
 describe('authGuard', () => {
   /**
-   * Double d'`AuthService` : `restore()` simule l'émission tardive de
-   * `INITIAL_SESSION` par le client Supabase.
+   * Double of `AuthService`: `restore()` stands for the late
+   * `INITIAL_SESSION` emission of the Supabase client.
+   *
+   * @param authenticated Whether the guard should see a session.
+   * @returns The trigger that completes the restore.
    */
   function provideAuth(authenticated: boolean) {
     let restore!: () => void;
@@ -45,7 +48,7 @@ describe('authGuard', () => {
     ) as Promise<GuardResult>;
   }
 
-  it('laisse passer un utilisateur connecté', async () => {
+  it('lets a signed-in user through', async () => {
     const { restore } = provideAuth(true);
     const decision = activate('/garage');
 
@@ -54,7 +57,7 @@ describe('authGuard', () => {
     await expect(decision).resolves.toBe(true);
   });
 
-  it('attend la restauration de la session avant de décider', async () => {
+  it('waits for the session restore before deciding', async () => {
     const { restore } = provideAuth(true);
     const decision = activate('/garage');
     let decided = false;
@@ -68,7 +71,7 @@ describe('authGuard', () => {
     await expect(decision).resolves.toBe(true);
   });
 
-  it('redirige vers le login en gardant la page demandée', async () => {
+  it('redirects to the login keeping the requested page', async () => {
     const { restore } = provideAuth(false);
     const decision = activate('/garage/42');
 
@@ -80,7 +83,7 @@ describe('authGuard', () => {
     );
   });
 
-  it('n’ajoute pas de redirectTo depuis la racine', async () => {
+  it('adds no redirectTo from the root', async () => {
     const { restore } = provideAuth(false);
     const decision = activate('/');
 

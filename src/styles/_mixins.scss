@@ -1,22 +1,13 @@
-// Motifs récurrents de MonGarage.
-
-// Chaque mixin correspond à un motif décrit dans la page Notion
-// « 🎨 Design & tokens » → section « Motifs récurrents ». Les composants
-// composent ces mixins plutôt que de redéclarer bordures et opacités.
-
-// Les mixins qui prennent une couleur attendent une **couleur Sass**
-// (`$color-status-ok`, `$color-accent`…), pas une custom property : les
-// variations d'alpha sont calculées à la compilation.
+// Recurring patterns, each described in the Notion page « Design & tokens ».
+// A component composes these rather than redeclaring borders and opacities.
+// The mixins taking a colour expect a **Sass colour**, not a custom property:
+// the alpha variations are computed at build time.
 
 @use 'sass:color';
 @use 'variables' as *;
 
-// ---------------------------------------------------------------------------
-// Accessibilité
-// ---------------------------------------------------------------------------
-
-/// Anneau de focus visible. `$on-dark` pour les surfaces en vert atelier,
-/// où le rouille ne tient pas le ratio de 3:1.
+/// Visible focus ring. `$on-dark` for the workshop-green surfaces, where the
+/// rust does not hold the 3:1 ratio.
 @mixin focus-ring($on-dark: false) {
   $ring-color: $color-focus;
 
@@ -28,13 +19,13 @@
   outline-offset: $focus-ring-offset;
 }
 
-/// Zone de tap d'au moins 44px, exigée sur tous les contrôles mobiles.
+/// Tap area of at least 44px, required on every mobile control.
 @mixin tap-target {
   min-block-size: $tap-target-min;
   min-inline-size: $tap-target-min;
 }
 
-/// Masque visuellement sans retirer du flux d'accessibilité.
+/// Hides visually without removing from the accessibility tree.
 @mixin visually-hidden {
   position: absolute;
   overflow: hidden;
@@ -44,11 +35,7 @@
   white-space: nowrap;
 }
 
-// ---------------------------------------------------------------------------
-// Typographie
-// ---------------------------------------------------------------------------
-
-/// Titre en police condensée — le rendu « enseigne d'époque ».
+/// Title in the condensed face — the « period sign » look.
 @mixin display-title($size: $font-size-title, $spacing: $letter-spacing-title) {
   font-family: $font-display;
   font-size: $size;
@@ -57,15 +44,15 @@
   letter-spacing: $spacing;
 }
 
-/// Chiffres clés (km, conso, coût) : chasse fixe pour que les colonnes de
-/// nombres restent alignées d'une ligne à l'autre.
+/// Key figures (km, consumption, cost): fixed advance width so columns of
+/// numbers stay aligned from one row to the next.
 @mixin numeric($size: $font-size-figure) {
   font-size: $size;
   font-weight: $font-weight-semibold;
   font-variant-numeric: tabular-nums;
 }
 
-/// Label ou métadonnée : petit, discret, jamais en gras.
+/// Label or metadata: small, quiet, never bold.
 @mixin label {
   color: $color-text-muted;
   font-size: $font-size-label;
@@ -78,11 +65,7 @@
   text-overflow: ellipsis;
 }
 
-// ---------------------------------------------------------------------------
-// Surfaces
-// ---------------------------------------------------------------------------
-
-/// Card : fond crème, bordure chrome 1px, coins arrondis.
+/// Card: cream background, 1px chrome border, rounded corners.
 @mixin card {
   border: $border-width solid $color-border-strong;
   border-radius: $radius-card;
@@ -90,8 +73,8 @@
   box-shadow: $shadow-card;
 }
 
-/// Barre d'accent verticale à gauche d'une card véhicule. La couleur vient
-/// de `getVehicleColor()` côté TS, donc passée en custom property.
+/// Vertical accent bar on the left of a vehicle card. The colour comes from
+/// `getVehicleColor()` on the TS side, hence a custom property.
 @mixin accent-bar($property: --vehicle-accent) {
   position: relative;
   overflow: hidden;
@@ -106,7 +89,7 @@
   }
 }
 
-/// Badge de statut : pill avec fond à 12%, bordure à 25%, texte à 100%.
+/// Status badge: pill with a 12% background, a 25% border, text at 100%.
 @mixin badge($color: $color-primary) {
   display: inline-flex;
   align-items: center;
@@ -122,8 +105,8 @@
   text-transform: uppercase;
 }
 
-/// Alerte : fond à 9%, bordure à 30%, bordure gauche pleine de 4px et coins
-/// non arrondis sur ce côté.
+/// Alert: 9% background, 30% border, a solid 4px left border and square
+/// corners on that side.
 @mixin alert($color: $color-accent) {
   border: $border-width solid color.change($color, $alpha: $alert-border-alpha);
   border-inline-start: $accent-bar-width solid $color;
@@ -132,22 +115,18 @@
   background-color: color.change($color, $alpha: $alert-bg-alpha);
 }
 
-// ---------------------------------------------------------------------------
-// Mobile
-// ---------------------------------------------------------------------------
-
-/// Réserve la hauteur de l'encoche iPhone sous une barre fixée en bas.
+/// Reserves the height of the iPhone home indicator under a bottom-fixed bar.
 @mixin safe-area-bottom($extra: 0px) {
   padding-block-end: calc(#{$extra} + env(safe-area-inset-bottom, 0px));
 }
 
-/// Réserve la hauteur de la barre d'état iOS sous une barre fixée en haut :
-/// en PWA installée, elle se superpose au contenu.
+/// Reserves the height of the iOS status bar under a top-fixed bar: in an
+/// installed PWA it overlaps the content.
 @mixin safe-area-top($extra: 0px) {
   padding-block-start: calc(#{$extra} + env(safe-area-inset-top, 0px));
 }
 
-/// Bottom sheet : monte depuis le bas, coins arrondis en haut uniquement.
+/// Bottom sheet: rises from the bottom, rounded on the top corners only.
 @mixin bottom-sheet {
   border-radius: $radius-app $radius-app 0 0;
   background-color: $color-bg;

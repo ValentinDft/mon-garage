@@ -1,11 +1,9 @@
 @use 'theme' as *;
 
-// Écran de connexion — maquettes « M1 · Connexion » (mobile) et
-// « 01 · Connexion » (desktop) : logo en enseigne au-dessus d'une card unique,
-// le tout centré verticalement.
+// Sign-in screen — maquettes « M1 · Connexion » and « 01 · Connexion ».
 
-// Largeur de la card sur grand écran : la maquette desktop la pose dans un
-// cadre de 560px avec 48px de marge intérieure.
+// Card width on a large screen: the desktop maquette sets it in a 560px frame
+// with 48px of inner margin.
 $card-max-inline-size: 28rem;
 
 :host {
@@ -62,7 +60,7 @@ $card-max-inline-size: 28rem;
 .login__alert {
   @include alert($color-accent);
 
-  // Le rouille de marque ne tient pas 4,5:1 en texte, d'où la variante écrite.
+  // The brand rust does not hold 4,5:1 as text, hence the written variant.
   color: $color-accent-text;
 }
 
@@ -82,17 +80,17 @@ $card-max-inline-size: 28rem;
 .login__input {
   @include tap-target;
 
-  // Bordure assombrie : c'est elle qui identifie le champ, elle doit tenir
-  // 3:1 sur le fond de card. Le chrome de marque n'y arrive pas.
+  // Darkened border: it is what identifies the field, so it has to hold 3:1
+  // over the card background. The brand chrome does not make it.
   border: $border-width solid $color-border-control;
   border-radius: $radius-input;
   padding-inline: $space-sm;
   background-color: $color-bg-input;
   color: $color-text-primary;
 
-  // 17px : sous 16px, Safari iOS zoome sur le champ au focus. La saisie se
-  // fait au téléphone, l'app est installée en plein écran — le zoom décale
-  // tout l'écran et ne se défait pas tout seul.
+  // 17px: under 16px, Safari iOS zooms on the field at focus. Entry happens
+  // on the phone, with the app installed full screen — the zoom shifts the
+  // whole screen and never undoes itself.
   font-size: $font-size-figure;
 }
 
@@ -115,9 +113,9 @@ $card-max-inline-size: 28rem;
     background-color: $color-primary-hover;
   }
 
-  // Pas de changement de couleur pendant l'envoi : le vert assombri ou le
-  // chrome ne tiennent plus le contraste avec le texte ivoire. C'est le
-  // libellé qui porte l'état.
+  // No colour change while submitting: neither the darkened green nor the
+  // chrome holds the contrast with the ivory text. The label carries the
+  // state instead.
   &:disabled {
     cursor: progress;
   }

@@ -1,23 +1,21 @@
 import { Service } from '@angular/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-import { environment } from '../../../environments/environment';
-import type { Database } from '../models/database.types';
+import type { Database } from '@core/models/database.types';
+import { environment } from '@env';
 
-/** Valeurs du modèle `environment.example.ts`, qui ne pointent sur aucun projet. */
+/** Values of the `environment.example.ts` template, pointing at no project. */
 const PLACEHOLDER_VALUES = ['https://votre-projet.supabase.co', 'votre-cle-anon'];
 
 /**
- * Point d'entrée unique vers Supabase.
- *
- * Le client est instancié ici et nulle part ailleurs : aucun composant ni
- * service ne doit importer `createClient` directement. Les services du domaine
- * (vehicle, fuel-log, expense...) consomment `client` et sont les seuls à
- * connaître les noms de colonnes `snake_case`.
+ * Single entry point to Supabase. The client is built here and nowhere else:
+ * no component or service may import `createClient` directly. Domain services
+ * (vehicle, fuel-log, expense…) consume `client` and are the only ones to know
+ * the `snake_case` column names.
  */
 @Service()
 export class SupabaseService {
-  readonly client: SupabaseClient<Database>;
+  public readonly client: SupabaseClient<Database>;
 
   constructor() {
     const { url, anonKey } = environment.supabase;
@@ -31,10 +29,10 @@ export class SupabaseService {
 
     this.client = createClient<Database>(url, anonKey, {
       auth: {
-        // La session est conservée en localStorage et rafraîchie en tâche de
-        // fond : l'app est une PWA installée, elle doit rester connectée entre
-        // deux ouvertures. `detectSessionInUrl` traite les liens de
-        // confirmation et de réinitialisation de mot de passe.
+        // The session is kept in localStorage and refreshed in the background:
+        // the app is an installed PWA, it has to stay signed in between two
+        // launches. `detectSessionInUrl` handles the email confirmation and
+        // password reset links.
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
@@ -42,8 +40,12 @@ export class SupabaseService {
     });
   }
 
-  /** Raccourci vers l'API d'authentification, consommé par `auth.service.ts`. */
-  get auth(): SupabaseClient<Database>['auth'] {
+  /**
+   * Shortcut to the auth API, consumed by `auth.service.ts`.
+   *
+   * @returns The auth client of the shared Supabase client.
+   */
+  public get auth(): SupabaseClient<Database>['auth'] {
     return this.client.auth;
   }
 }

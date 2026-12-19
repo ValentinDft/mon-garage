@@ -3,32 +3,23 @@ import type { AuthError, Session, User } from '@supabase/supabase-js';
 
 import { SupabaseService } from './supabase.service';
 
-/** Identifiants de connexion. */
+/** Credentials of a sign-in. */
 export interface Credentials {
   email: string;
   password: string;
 }
 
-/**
- * Identifiants d'inscription. Le pseudo n'est pas écrit dans `profiles` ici :
- * il part dans les métadonnées de `auth.users`, où le trigger
- * `handle_new_user` le recopie à la création du compte.
- */
+/** Credentials of a sign-up; the username travels in the metadata of `auth.users`. */
 export interface Registration extends Credentials {
   username: string;
 }
 
-/** Résultat d'une inscription. */
+/** Outcome of a sign-up, telling whether the user still has to confirm their email. */
 export interface SignUpResult {
-  /**
-   * `true` quand Supabase n'ouvre pas de session immédiatement : la
-   * confirmation d'email est activée sur le projet, l'utilisateur doit d'abord
-   * cliquer sur le lien reçu.
-   */
   needsEmailConfirmation: boolean;
 }
 
-/** Échec d'authentification déjà traduit : le message est affichable tel quel. */
+/** Authentication failure already translated: `message` is displayable as is. */
 export class AuthFailure extends Error {
   constructor(
     message: string,
@@ -40,8 +31,8 @@ export class AuthFailure extends Error {
 }
 
 /**
- * Messages affichés à l'utilisateur, indexés par `AuthError.code` — et non par
- * le statut HTTP, qui agrège trop de cas différents pour être parlant.
+ * Messages shown to the user, keyed by `AuthError.code` rather than by HTTP
+ * status, which lumps together too many different cases to be of any use.
  */
 const AUTH_ERROR_MESSAGES: Record<string, string | undefined> = {
   invalid_credentials: 'Email ou mot de passe incorrect.',
@@ -58,31 +49,28 @@ const AUTH_ERROR_MESSAGES: Record<string, string | undefined> = {
   user_banned: 'Ce compte est suspendu.',
 };
 
-/** Repli : couvre les pannes réseau et les codes non traduits. */
+/** Fallback covering network failures and untranslated codes. */
 const DEFAULT_AUTH_ERROR_MESSAGE = 'Une erreur est survenue. Réessayez dans un instant.';
 
 /**
- * Destination du lien de réinitialisation de mot de passe.
- *
- * À repointer sur l'écran de définition du nouveau mot de passe quand il
- * existera (MG-9). D'ici là le lien ramène au login, où `detectSessionInUrl`
- * ouvre déjà la session de récupération.
+ * Where the password reset link lands. To be repointed at the new-password
+ * screen once it exists (MG-9); until then the link comes back to the login,
+ * where `detectSessionInUrl` already opens the recovery session.
  */
 const PASSWORD_RECOVERY_PATH = '/login';
 
 /**
- * Session utilisateur : état courant et actions du cycle de vie.
+ * User session: current state and lifecycle actions. Everything starts here,
+ * since signing in is mandatory in MonGarage.
  *
- * La connexion est obligatoire dans MonGarage, donc tout part d'ici. Le signal
- * de session n'a qu'un seul canal d'écriture, `onAuthStateChange`, qui couvre
- * autant la session relue du stockage au démarrage que les connexions,
- * déconnexions et renouvellements de jeton qui suivent.
+ * The session signal has a single write channel, `onAuthStateChange`, which
+ * covers the session read back from storage at start-up as much as the
+ * sign-ins, sign-outs and token refreshes that follow. The methods throw an
+ * `AuthFailure` rather than Supabase's raw error, so screens only display
+ * `message`.
  *
- * Les méthodes lèvent une `AuthFailure` plutôt que de renvoyer l'erreur brute
- * de Supabase : les écrans n'ont qu'à afficher `message`.
- *
- * `signUp` et `resetPassword` n'ont pas encore d'appelant : les écrans
- * correspondants sont les tickets MG-8 et MG-9. Ce n'est pas du code mort.
+ * `signUp` and `resetPassword` have no caller yet: their screens are tickets
+ * MG-8 and MG-9. That is not dead code.
  */
 @Service()
 export class AuthService {
@@ -91,24 +79,23 @@ export class AuthService {
 
   private readonly _session = signal<Session | null>(null);
 
-  /** Session Supabase courante, `null` hors connexion. */
-  readonly session = this._session.asReadonly();
+  /** Current Supabase session, `null` when signed out. */
+  public readonly session = this._session.asReadonly();
 
-  /** Utilisateur connecté, `null` hors connexion. */
-  readonly user = computed<User | null>(() => this._session()?.user ?? null);
+  /** Signed-in user, `null` when signed out. */
+  public readonly user = computed<User | null>(() => this._session()?.user ?? null);
 
-  /** Lu par `auth.guard.ts` et par les écrans conditionnés à la connexion. */
-  readonly isAuthenticated = computed(() => this._session() !== null);
+  /** Read by `auth.guard.ts` and by the screens that depend on a session. */
+  public readonly isAuthenticated = computed(() => this._session() !== null);
 
-  /** Résolue à la première émission de `onAuthStateChange`, cf. `whenRestored`. */
   private readonly restored: Promise<void>;
 
   constructor() {
     this.restored = new Promise<void>((resolve) => {
-      // `onAuthStateChange` émet `INITIAL_SESSION` dès l'abonnement — la
-      // session relue du localStorage, ou `null` s'il n'y en a aucune — puis
-      // chaque connexion, déconnexion et renouvellement de jeton. La première
-      // émission, quelle que soit sa charge, marque la restauration terminée.
+      // `onAuthStateChange` emits `INITIAL_SESSION` as soon as it subscribes —
+      // the session read back from localStorage, or `null` if there is none —
+      // then every sign-in, sign-out and token refresh. The first emission,
+      // whatever it carries, marks the restore as done.
       this.supabase.auth.onAuthStateChange((_event, session) => {
         this._session.set(session);
         resolve();
@@ -117,21 +104,24 @@ export class AuthService {
   }
 
   /**
-   * À attendre avant toute décision de redirection.
+   * To be awaited before deciding on any redirection: reading the session back
+   * is asynchronous, and without it a mere page refresh would see
+   * `isAuthenticated()` still false and send a signed-in user to `/login`.
    *
-   * La relecture de la session est asynchrone : sans cette attente, un simple
-   * rafraîchissement de page verrait `isAuthenticated()` encore à `false` et
-   * renverrait un utilisateur connecté vers `/login`.
+   * @returns Once the first `onAuthStateChange` emission has landed.
    */
-  whenRestored(): Promise<void> {
+  public whenRestored(): Promise<void> {
     return this.restored;
   }
 
   /**
-   * Crée le compte et, si la confirmation d'email est désactivée sur le projet
-   * Supabase, ouvre directement la session.
+   * Creates the account and, when email confirmation is disabled on the
+   * Supabase project, opens the session straight away.
+   *
+   * @param registration Email, password and username of the new account.
+   * @returns Whether the user still has to confirm their email.
    */
-  async signUp({ email, password, username }: Registration): Promise<SignUpResult> {
+  public async signUp({ email, password, username }: Registration): Promise<SignUpResult> {
     const { data, error } = await this.supabase.auth.signUp({
       email,
       password,
@@ -145,8 +135,12 @@ export class AuthService {
     return { needsEmailConfirmation: data.session === null };
   }
 
-  /** Ouvre la session par email et mot de passe. */
-  async signIn({ email, password }: Credentials): Promise<void> {
+  /**
+   * Opens the session with an email and a password.
+   *
+   * @param credentials Email and password to sign in with.
+   */
+  public async signIn({ email, password }: Credentials): Promise<void> {
     const { error } = await this.supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
@@ -155,13 +149,11 @@ export class AuthService {
   }
 
   /**
-   * Ferme la session.
-   *
-   * Une session déjà invalide côté serveur n'est pas une erreur à remonter :
-   * le stockage local est purgé dans tous les cas, l'utilisateur se retrouve
-   * bien déconnecté.
+   * Closes the session. A session already invalid on the server is not an
+   * error worth raising: local storage is cleared either way, so the user does
+   * end up signed out.
    */
-  async signOut(): Promise<void> {
+  public async signOut(): Promise<void> {
     const { error } = await this.supabase.auth.signOut();
 
     if (error && error.code !== 'session_not_found') {
@@ -170,13 +162,13 @@ export class AuthService {
   }
 
   /**
-   * Envoie le lien de réinitialisation de mot de passe.
+   * Sends the password reset link. The call succeeds whether the address
+   * exists or not — deliberately: the confirmation shown on screen has to stay
+   * neutral so it never reveals which accounts exist.
    *
-   * L'appel réussit que l'adresse existe ou non — c'est voulu : le message de
-   * confirmation côté écran doit rester neutre pour ne pas révéler quels
-   * comptes existent.
+   * @param email Address to send the reset link to.
    */
-  async resetPassword(email: string): Promise<void> {
+  public async resetPassword(email: string): Promise<void> {
     const { error } = await this.supabase.auth.resetPasswordForEmail(email, {
       redirectTo: new URL(PASSWORD_RECOVERY_PATH, this.document.location.origin).href,
     });
@@ -186,7 +178,12 @@ export class AuthService {
     }
   }
 
-  /** Traduit une erreur Supabase en échec affichable. */
+  /**
+   * Translates a Supabase error into a displayable failure.
+   *
+   * @param error Raw error returned by the Supabase auth client.
+   * @returns The failure to hand over to the screen.
+   */
   private describe(error: AuthError): AuthFailure {
     const message = error.code ? AUTH_ERROR_MESSAGES[error.code] : undefined;
 

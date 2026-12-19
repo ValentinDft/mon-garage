@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { BottomNav } from '../bottom-nav/bottom-nav';
-import { Navbar } from '../navbar/navbar';
+import { BottomNav } from '@shared/components/bottom-nav/bottom-nav';
+import { Navbar } from '@shared/components/navbar/navbar';
 
 /**
  * Shell of the signed-in app: navbar on top, routed page in between, tab bar

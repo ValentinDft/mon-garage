@@ -2,8 +2,8 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 
-import { AuthFailure, AuthService } from '../../../core/services/auth.service';
-import { LoginComponent } from './login.component';
+import { AuthFailure, AuthService } from '@core/services/auth.service';
+import { Login } from './login';
 
 function setup(options: { redirectTo?: string } = {}) {
   const signIn = vi.fn().mockResolvedValue(undefined);
@@ -20,27 +20,24 @@ function setup(options: { redirectTo?: string } = {}) {
     ],
   });
 
-  const fixture = TestBed.createComponent(LoginComponent);
+  const fixture = TestBed.createComponent(Login);
   const navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
   return { fixture, signIn, navigateByUrl };
 }
 
-function element<T extends HTMLElement>(
-  fixture: ComponentFixture<LoginComponent>,
-  selector: string,
-) {
+function element<T extends HTMLElement>(fixture: ComponentFixture<Login>, selector: string) {
   const found = (fixture.nativeElement as HTMLElement).querySelector<T>(selector);
 
   if (found === null) {
-    throw new Error(`Sélecteur absent du template : ${selector}`);
+    throw new Error(`No element matching ${selector}`);
   }
 
   return found;
 }
 
 async function fill(
-  fixture: ComponentFixture<LoginComponent>,
+  fixture: ComponentFixture<Login>,
   selector: string,
   value: string,
 ): Promise<void> {
@@ -51,14 +48,14 @@ async function fill(
   await fixture.whenStable();
 }
 
-async function submit(fixture: ComponentFixture<LoginComponent>): Promise<void> {
+async function submit(fixture: ComponentFixture<Login>): Promise<void> {
   element<HTMLFormElement>(fixture, 'form').dispatchEvent(new Event('submit'));
 
   await fixture.whenStable();
 }
 
-describe('LoginComponent', () => {
-  it('affiche l’enseigne et les deux champs', async () => {
+describe('Login', () => {
+  it('shows the sign and both fields', async () => {
     const { fixture } = setup();
     await fixture.whenStable();
 
@@ -67,7 +64,7 @@ describe('LoginComponent', () => {
     expect(element<HTMLInputElement>(fixture, '#login-password').type).toBe('password');
   });
 
-  it('révèle les erreurs de champ sur un envoi à vide, sans appeler Supabase', async () => {
+  it('reveals the field errors on an empty submit, without calling Supabase', async () => {
     const { fixture, signIn } = setup();
     await fixture.whenStable();
 
@@ -83,7 +80,7 @@ describe('LoginComponent', () => {
     expect(signIn).not.toHaveBeenCalled();
   });
 
-  it('refuse une adresse email mal formée', async () => {
+  it('turns down a malformed email address', async () => {
     const { fixture, signIn } = setup();
     await fixture.whenStable();
 
@@ -97,7 +94,7 @@ describe('LoginComponent', () => {
     expect(signIn).not.toHaveBeenCalled();
   });
 
-  it('connecte puis redirige vers le tableau de bord', async () => {
+  it('signs in then redirects to the dashboard', async () => {
     const { fixture, signIn, navigateByUrl } = setup();
     await fixture.whenStable();
 
@@ -112,7 +109,7 @@ describe('LoginComponent', () => {
     expect(navigateByUrl).toHaveBeenCalledWith('/');
   });
 
-  it('revient sur la route demandée avant la redirection du guard', async () => {
+  it('comes back to the route asked for before the guard redirected', async () => {
     const { fixture, navigateByUrl } = setup({ redirectTo: '/garage/42' });
     await fixture.whenStable();
 
@@ -123,7 +120,7 @@ describe('LoginComponent', () => {
     expect(navigateByUrl).toHaveBeenCalledWith('/garage/42');
   });
 
-  it('ignore une destination hors de l’app', async () => {
+  it('ignores a destination outside the app', async () => {
     const { fixture, navigateByUrl } = setup({ redirectTo: '//ailleurs.test/phishing' });
     await fixture.whenStable();
 
@@ -134,7 +131,7 @@ describe('LoginComponent', () => {
     expect(navigateByUrl).toHaveBeenCalledWith('/');
   });
 
-  it('affiche le message d’échec de Supabase et ne redirige pas', async () => {
+  it('shows the Supabase failure message and does not redirect', async () => {
     const { fixture, signIn, navigateByUrl } = setup();
     signIn.mockRejectedValue(
       new AuthFailure('Email ou mot de passe incorrect.', 'invalid_credentials'),
@@ -150,7 +147,7 @@ describe('LoginComponent', () => {
     expect(navigateByUrl).not.toHaveBeenCalled();
   });
 
-  it('retire le message d’échec dès la tentative suivante', async () => {
+  it('drops the failure message on the next attempt', async () => {
     const { fixture, signIn } = setup();
     signIn.mockRejectedValue(
       new AuthFailure('Email ou mot de passe incorrect.', 'invalid_credentials'),
@@ -162,8 +159,8 @@ describe('LoginComponent', () => {
     await submit(fixture);
     expect(element(fixture, '[role="alert"]')).toBeTruthy();
 
-    // Formulaire redevenu invalide : l'envoi ne part pas, mais l'échec
-    // précédent ne décrit plus rien et ne doit pas rester affiché.
+    // The form is invalid again, so nothing is sent — but the previous
+    // failure describes nothing any more and must not stay on screen.
     await fill(fixture, '#login-email', '');
     await submit(fixture);
 

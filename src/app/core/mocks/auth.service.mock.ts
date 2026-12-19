@@ -1,7 +1,7 @@
 import { computed, signal } from '@angular/core';
 import type { User } from '@supabase/supabase-js';
 
-import type { AuthService } from '../services/auth.service';
+import type { AuthService } from '@core/services/auth.service';
 
 /** What a spec can read back from, or force on, the double. */
 export interface AuthServiceMockState {

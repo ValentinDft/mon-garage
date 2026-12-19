@@ -1,6 +1,6 @@
 @use 'theme' as *;
 
-// Colonne pleine hauteur dont `Shell` et l'écran de connexion sont les enfants.
+// Full-height column whose children are `Shell` and the sign-in screen.
 :host {
   display: flex;
   flex-direction: column;

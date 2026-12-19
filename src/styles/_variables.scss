@@ -1,106 +1,105 @@
-// Tokens de design MonGarage. Source de vérité : page Notion
-// « 🎨 Design & tokens ». Les écarts à y backporter sont listés dans
-// `.claude/CLAUDE.md`, section Thème.
+// Design tokens. Source of truth: the Notion page « Design & tokens »; the
+// gaps still to backport there are listed in `.claude/CLAUDE.md`, section Thème.
 
 @use 'sass:color';
 
-$color-bg: #f4e9d8; // Fond global
-$color-bg-card: #efe1c9; // Fond des cards
-$color-bg-input: #fffdf8; // Champs de saisie — ivoire presque blanc
+$color-bg: #f4e9d8; // Page background
+$color-bg-card: #efe1c9; // Card background
+$color-bg-input: #fffdf8; // Inputs — near-white ivory
 $color-bg-hover: #e8d8b8;
-$color-bg-active: #ddcba0; // État actif, fond des jauges
+$color-bg-active: #ddcba0; // Active state, gauge track
 
-$color-primary: #2b3d2f; // Vert atelier — navbar, boutons principaux
+$color-primary: #2b3d2f; // Workshop green — navbar, primary buttons
 $color-primary-hover: #22301f;
-$color-accent: #c1502e; // Rouille — surfaces, liserés, alertes, focus
-$color-chrome: #8a8d91; // Chrome / acier — bordures des cards
+$color-accent: #c1502e; // Rust — surfaces, rules, alerts, focus
+$color-chrome: #8a8d91; // Chrome / steel — card borders
 
-// Le rouille de marque ne tient que 3,93:1 sur l'ivoire : assez pour une
-// surface ou un anneau de focus (seuil 3:1), pas pour du texte (seuil 4,5:1).
-// Cette variante assombrie est réservée au rouille *écrit*, et doit tenir
-// 4,5:1 sur le plus sombre des fonds où elle peut atterrir : celui d'une
-// alerte, soit du rouille à 9% sur une card (#ebd4bb).
-$color-accent-text: #9c3f23; // 5,56:1 page · 5,17:1 card · 4,66:1 alerte
+// The brand rust only holds 3,93:1 on the ivory: enough for a surface or a
+// focus ring (3:1 threshold), not for text (4,5:1). This darkened variant is
+// reserved for rust that is *written*, and has to hold 4,5:1 on the darkest
+// background it can land on: an alert's, i.e. rust at 9% over a card
+// (#ebd4bb).
+$color-accent-text: #9c3f23; // 5,56:1 page · 5,17:1 card · 4,66:1 alert
 
-// Le même raisonnement en miroir : les initiales de l'avatar sont *écrites*
-// en ivoire sur une pastille rouille, où le rouille de marque ne tient que
-// 3,89:1. Valeur partagée avec $color-accent-text, rôle distinct.
-$color-bg-avatar: $color-accent-text; // 5,50:1 sous $color-text-on-primary
+// The same reasoning mirrored: the avatar initials are *written* in ivory on
+// a rust disc, where the brand rust only holds 3,89:1. Value shared with
+// $color-accent-text, role distinct.
+$color-bg-avatar: $color-accent-text; // 5,50:1 under $color-text-on-primary
 
 $color-text-primary: #2a2420;
 $color-text-secondary: #5c5246;
-$color-text-muted: #6d6456; // Assombri, cf. note AA plus bas
-$color-text-on-primary: #f4e9d8; // 9,56:1 sur le vert atelier
+$color-text-muted: #6d6456; // Darkened, see the AA note below
+$color-text-on-primary: #f4e9d8; // 9,56:1 on the workshop green
 
-// L'alpha est calculé à la compilation, donc le ratio ne vaut que sur
-// $color-primary — le seul fond sombre de l'app. À 62%, l'ivoire y vaut
-// #a8a898, soit 4,81:1 : au-dessus du 4,5:1 que doivent tenir les onglets à
-// 10px et les liens de navbar à 12px.
+// The alpha is computed at build time, so the ratio only holds over
+// $color-primary — the app's one dark background. At 62% the ivory reads as
+// #a8a898 there, i.e. 4,81:1: above the 4,5:1 that the 10px tabs and the 12px
+// navbar links have to hold.
 $color-text-on-primary-muted: color.change($color-text-on-primary, $alpha: 0.62);
 
-// Bordures
-$color-border: rgb(138 141 145 / 20%); // Hairlines, séparateurs de lignes
-$color-border-strong: #8a8d91; // Bordures de cards, badges
+// Borders
+$color-border: rgb(138 141 145 / 20%); // Hairlines, row separators
+$color-border-strong: #8a8d91; // Card and badge borders
 
-// Réservé aux bordures de **contrôles** (champs, boutons au trait), avec le
-// seuil de 3:1 de WCAG 1.4.11 : c'est la bordure qui identifie un champ, elle
-// doit se détacher de la surface autour. Le chrome de marque ne tient que
-// 2,58:1 sur une card et 2,78:1 sur la page.
+// Reserved for **control** borders (inputs, outlined buttons), with the 3:1
+// threshold of WCAG 1.4.11: the border is what identifies a field, so it has
+// to stand out from the surface around it. The brand chrome only holds 2,58:1
+// over a card and 2,78:1 over the page.
 $color-border-control: #6b6e72; // 3,97:1 card · 4,27:1 page
 
-// Les statuts servent de couleur de *texte* dans les badges (10px) et les
-// labels (12px), donc soumis au seuil AA de 4,5:1 — d'où $color-status-soon
-// assombri, comme $color-text-muted et $color-accent-text.
+// The statuses are used as *text* colour in badges (10px) and labels (12px),
+// hence the 4,5:1 AA threshold — and hence $color-status-soon darkened, like
+// $color-text-muted and $color-accent-text.
 $color-status-ok: #4f6f45; // 4,74:1
 $color-status-soon: #b1492a; // 4,54:1
 $color-status-overdue: #8c2f20; // 6,88:1
 
-// $color-status-soon est à recalculer avec le composant badge : son fond est
-// une teinte à 12%, plus sombre que le fond d'alerte à 9%, donc son 4,54:1
-// sur l'ivoire ne dit rien du cas réel.
+// $color-status-soon is to be recomputed along with the badge component: its
+// background is a 12% tint, darker than the 9% of an alert, so its 4,54:1 over
+// the ivory says nothing about the real case.
 
-// Rouille sur ivoire : 3,9:1, au-dessus du 3:1 exigé d'un indicateur non
-// textuel. Sur le vert atelier il n'y arrive pas (2,5:1), d'où l'anneau ivoire.
+// Rust on ivory: 3,9:1, above the 3:1 required of a non-text indicator. On
+// the workshop green it does not make it (2,5:1), hence the ivory ring.
 $color-focus: #c1502e;
 $color-focus-on-dark: #f4e9d8;
 $focus-ring-width: 2px;
 $focus-ring-offset: 2px;
 
-// Typographie
+// Typography
 $font-display: 'Bebas Neue', 'Oswald', sans-serif;
 $font-sans: 'Inter', system-ui, sans-serif;
 $font-size-badge: 0.625rem; // 10px — badges, pills
-$font-size-meta: 0.6875rem; // 11px — métadonnées
+$font-size-meta: 0.6875rem; // 11px — metadata
 $font-size-label: 0.75rem; // 12px — labels
-$font-size-body: 0.8125rem; // 13px — corps de texte
-$font-size-card-title: 0.875rem; // 14px — titres de cards
-$font-size-figure: 1.0625rem; // 17px — chiffres clés
-$font-size-figure-lg: 1.125rem; // 18px — chiffres clés mis en avant
-$font-size-title: 1.375rem; // 22px — titres de page (police condensée)
-$font-size-display: 1.75rem; // 28px — logo (police condensée)
-$font-size-hero: 3.5rem; // 56px — logo de l'écran de connexion
-$font-size-hero-lg: 4.25rem; // 68px — le même, à partir de la tablette
+$font-size-body: 0.8125rem; // 13px — body text
+$font-size-card-title: 0.875rem; // 14px — card titles
+$font-size-figure: 1.0625rem; // 17px — key figures
+$font-size-figure-lg: 1.125rem; // 18px — highlighted key figures
+$font-size-title: 1.375rem; // 22px — page titles (condensed face)
+$font-size-display: 1.75rem; // 28px — logo (condensed face)
+$font-size-hero: 3.5rem; // 56px — logo of the sign-in screen
+$font-size-hero-lg: 4.25rem; // 68px — the same, from the tablet up
 
 $font-weight-regular: 400;
 $font-weight-medium: 500;
 $font-weight-semibold: 600;
-$line-height-tight: 1.1; // Titres en police condensée
-$line-height-base: 1.45; // Corps de texte
+$line-height-tight: 1.1; // Condensed-face titles
+$line-height-base: 1.45; // Body text
 
-$letter-spacing-display: 0.08em; // Logo, grands titres
-$letter-spacing-title: 0.04em; // Titres de page, badges
-$letter-spacing-wide: 0.14em; // Labels en capitales, boutons
+$letter-spacing-display: 0.08em; // Logo, large titles
+$letter-spacing-title: 0.04em; // Page titles, badges
+$letter-spacing-wide: 0.14em; // Uppercase labels, buttons
 
-$radius-card: 10px; // Cards, items de liste
-$radius-app: 14px; // Conteneur principal
+$radius-card: 10px; // Cards, list items
+$radius-app: 14px; // Main container
 $radius-badge: 12px; // Badges, pills
-$radius-input: 10px; // Champs, boutons
+$radius-input: 10px; // Inputs, buttons
 $border-width: 1px;
-$accent-bar-width: 4px; // Barre d'accent des cards véhicule
-$gauge-height: 6px; // Jauges de consommation
-$tap-target-min: 44px; // Zone de tap minimale sur mobile
-$navbar-accent-height: 3px; // Liseré rouille sous la navbar
-$bottom-nav-height: 74px; // Barre d'onglets, hors encoche
+$accent-bar-width: 4px; // Accent bar of the vehicle cards
+$gauge-height: 6px; // Consumption gauges
+$tap-target-min: 44px; // Minimum mobile tap area
+$navbar-accent-height: 3px; // Rust rule under the navbar
+$bottom-nav-height: 74px; // Tab bar, home indicator excluded
 
 $space-xxs: 0.25rem; // 4px
 $space-xs: 0.5rem; // 8px
@@ -111,22 +110,22 @@ $space-xl: 2rem; // 32px
 
 $content-max-width: 1280px;
 
-// Opacités des motifs — cf. les mixins `badge` et `alert`
+// Pattern opacities — see the `badge` and `alert` mixins
 $badge-bg-alpha: 0.12;
 $badge-border-alpha: 0.25;
 $alert-bg-alpha: 0.09;
 $alert-border-alpha: 0.3;
 
-// Élévation et empilement
+// Elevation and stacking
 $shadow-card: 0 1px 2px rgb(42 36 32 / 6%);
 $shadow-raised: 0 2px 8px rgb(42 36 32 / 12%);
 $shadow-sheet: 0 -4px 24px rgb(42 36 32 / 18%);
-$color-overlay: rgb(42 36 32 / 45%); // Voile derrière les bottom sheets
+$color-overlay: rgb(42 36 32 / 45%); // Scrim behind the bottom sheets
 
-$z-sticky: 10; // En-têtes collants
+$z-sticky: 10; // Sticky headers
 $z-nav: 100; // Navbar, bottom nav
-$z-overlay: 200; // Voile
-$z-sheet: 210; // Bottom sheet, modale
+$z-overlay: 200; // Scrim
+$z-sheet: 210; // Bottom sheet, modal
 
 $duration-fast: 120ms;
 $duration-base: 200ms;

@@ -1,31 +1,28 @@
 /**
- * Typage du schéma Supabase — écrit à la main, au format produit par
- * `supabase gen types typescript`.
- *
- * À tenir aligné sur la source de vérité du schéma : la page Notion
- * « Architecture & Schémas » du projet MonGarage. Le jour où la CLI Supabase
- * est installée, ce fichier est régénérable tel quel :
+ * Supabase schema types — handwritten, in the shape
+ * `supabase gen types typescript` produces. Once the Supabase CLI is
+ * installed this file is regenerable as is:
  *   supabase gen types typescript --project-id <id> > src/app/core/models/database.types.ts
  *
- * Les unions littérales ci-dessous sont à reporter après chaque régénération :
- * les contraintes `CHECK` ne sont pas des `ENUM` Postgres, la CLI les génère
- * donc en `string`.
+ * The literal unions below have to be reapplied after every regeneration: the
+ * `CHECK` constraints are not Postgres `ENUM`s, so the CLI emits them as
+ * `string`.
  *
- * Ces types décrivent la base, donc en `snake_case`. Les interfaces du domaine
- * sont en `camelCase` : la conversion se fait dans les services, via
+ * These types describe the database, hence `snake_case`. The domain interfaces
+ * are `camelCase`: the conversion happens in the services, through
  * `core/utils/case-mapper.ts`.
  */
 
-/** Types de carburant gérés — `vehicles.fuel_type`. */
+/** Supported fuel types — `vehicles.fuel_type`. */
 export type FuelType = 'gasoline' | 'diesel';
 
-/** Catégories de dépense ponctuelle — `expenses.category`. */
+/** One-off expense categories — `expenses.category`. */
 export type ExpenseCategory = 'garage' | 'insurance' | 'tires' | 'parking' | 'other';
 
-/** Catégories de dépense récurrente — `recurring_expenses.category`. */
+/** Recurring expense categories — `recurring_expenses.category`. */
 export type RecurringExpenseCategory = 'insurance' | 'loan' | 'parking' | 'other';
 
-/** Types d'entretien et de rappel — `maintenance_records.type`, `reminders.type`. */
+/** Maintenance and reminder types — `maintenance_records.type`, `reminders.type`. */
 export type MaintenanceType =
   'oil_change' | 'inspection' | 'tires' | 'brakes' | 'timing_belt' | 'service' | 'other';
 
@@ -307,7 +304,7 @@ export interface Database {
       };
     };
     Views: {
-      /** Kilométrage courant déduit — jamais stocké, voir la migration initiale. */
+      /** Derived current mileage — never stored, see the initial migration. */
       vehicle_current_km: {
         Row: {
           vehicle_id: string | null;

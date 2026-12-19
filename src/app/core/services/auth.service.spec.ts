@@ -1,55 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 
+import type { SupabaseServiceMockState } from '@core/mocks/supabase.service.mock';
+import { createSupabaseServiceMock, sessionFor } from '@core/mocks/supabase.service.mock';
 import { AuthFailure, AuthService } from './auth.service';
 import { SupabaseService } from './supabase.service';
 
-type AuthStateCallback = (event: AuthChangeEvent, session: Session | null) => void;
-
-/**
- * Double de `supabase.auth`. Le vrai client émet `INITIAL_SESSION` de lui-même
- * dès l'abonnement ; ici c'est le test qui déclenche les émissions, pour
- * pouvoir observer l'état *avant* la restauration.
- */
-class SupabaseAuthStub {
-  private callback: AuthStateCallback | null = null;
-
-  readonly signUp = vi.fn();
-  readonly signInWithPassword = vi.fn();
-  readonly signOut = vi.fn();
-  readonly resetPasswordForEmail = vi.fn();
-
-  onAuthStateChange(callback: AuthStateCallback) {
-    this.callback = callback;
-
-    return { data: { subscription: { unsubscribe: () => undefined } } };
-  }
-
-  emit(event: AuthChangeEvent, session: Session | null): void {
-    this.callback?.(event, session);
-  }
-}
-
-/** Session minimale : le service ne lit que `user`. */
-function sessionFor(userId: string): Session {
-  return { user: { id: userId } } as unknown as Session;
-}
-
 describe('AuthService', () => {
-  let auth: SupabaseAuthStub;
+  let auth: SupabaseServiceMockState;
 
   function createService(): AuthService {
-    auth = new SupabaseAuthStub();
+    const supabase = createSupabaseServiceMock();
+    auth = supabase.state;
 
     TestBed.configureTestingModule({
-      providers: [{ provide: SupabaseService, useValue: { auth } as unknown as SupabaseService }],
+      providers: [{ provide: SupabaseService, useValue: supabase.service }],
     });
 
     return TestBed.inject(AuthService);
   }
 
-  describe('état de session', () => {
-    it('part déconnecté tant que la session n’est pas restaurée', () => {
+  describe('session state', () => {
+    it('starts signed out as long as the session is not restored', () => {
       const service = createService();
 
       expect(service.isAuthenticated()).toBe(false);
@@ -57,7 +28,7 @@ describe('AuthService', () => {
       expect(service.user()).toBeNull();
     });
 
-    it('expose la session relue au démarrage', async () => {
+    it('exposes the session read back at start-up', async () => {
       const service = createService();
 
       auth.emit('INITIAL_SESSION', sessionFor('user-1'));
@@ -67,7 +38,7 @@ describe('AuthService', () => {
       expect(service.user()?.id).toBe('user-1');
     });
 
-    it('termine la restauration même sans session stockée', async () => {
+    it('completes the restore even without a stored session', async () => {
       const service = createService();
 
       auth.emit('INITIAL_SESSION', null);
@@ -76,7 +47,7 @@ describe('AuthService', () => {
       expect(service.isAuthenticated()).toBe(false);
     });
 
-    it('suit les connexions et déconnexions qui suivent', () => {
+    it('follows the sign-ins and sign-outs that come after', () => {
       const service = createService();
 
       auth.emit('INITIAL_SESSION', null);
@@ -90,7 +61,7 @@ describe('AuthService', () => {
   });
 
   describe('signUp', () => {
-    it('envoie le pseudo en métadonnées, pour le trigger handle_new_user', async () => {
+    it('sends the username as metadata, for the handle_new_user trigger', async () => {
       const service = createService();
       auth.signUp.mockResolvedValue({ data: { session: sessionFor('user-1') }, error: null });
 
@@ -108,7 +79,7 @@ describe('AuthService', () => {
       expect(result.needsEmailConfirmation).toBe(false);
     });
 
-    it('signale qu’une confirmation d’email est attendue quand aucune session n’est ouverte', async () => {
+    it('reports that an email confirmation is awaited when no session is opened', async () => {
       const service = createService();
       auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
 
@@ -121,7 +92,7 @@ describe('AuthService', () => {
       expect(result.needsEmailConfirmation).toBe(true);
     });
 
-    it('traduit un compte déjà existant', async () => {
+    it('translates an account that already exists', async () => {
       const service = createService();
       auth.signUp.mockResolvedValue({ data: { session: null }, error: { code: 'email_exists' } });
 
@@ -132,7 +103,7 @@ describe('AuthService', () => {
   });
 
   describe('signIn', () => {
-    it('ouvre la session par email et mot de passe', async () => {
+    it('opens the session with an email and a password', async () => {
       const service = createService();
       auth.signInWithPassword.mockResolvedValue({ error: null });
 
@@ -144,7 +115,7 @@ describe('AuthService', () => {
       });
     });
 
-    it('traduit des identifiants invalides en message affichable', async () => {
+    it('translates invalid credentials into a displayable message', async () => {
       const service = createService();
       auth.signInWithPassword.mockResolvedValue({ error: { code: 'invalid_credentials' } });
 
@@ -157,7 +128,7 @@ describe('AuthService', () => {
       expect((failure as AuthFailure).code).toBe('invalid_credentials');
     });
 
-    it('retombe sur un message générique pour un code inconnu', async () => {
+    it('falls back to a generic message for an unknown code', async () => {
       const service = createService();
       auth.signInWithPassword.mockResolvedValue({ error: { code: undefined } });
 
@@ -168,14 +139,14 @@ describe('AuthService', () => {
   });
 
   describe('signOut', () => {
-    it('ferme la session', async () => {
+    it('closes the session', async () => {
       const service = createService();
       auth.signOut.mockResolvedValue({ error: null });
 
       await expect(service.signOut()).resolves.toBeUndefined();
     });
 
-    it('n’échoue pas sur une session déjà invalide côté serveur', async () => {
+    it('does not fail on a session already invalid on the server', async () => {
       const service = createService();
       auth.signOut.mockResolvedValue({ error: { code: 'session_not_found' } });
 
@@ -184,7 +155,7 @@ describe('AuthService', () => {
   });
 
   describe('resetPassword', () => {
-    it('passe une URL de retour absolue', async () => {
+    it('passes an absolute return URL', async () => {
       const service = createService();
       auth.resetPasswordForEmail.mockResolvedValue({ error: null });
 

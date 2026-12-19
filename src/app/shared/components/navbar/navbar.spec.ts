@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
-import { createAuthServiceMock } from '../../../core/mocks/auth.service.mock';
-import { AuthService } from '../../../core/services/auth.service';
+import { createAuthServiceMock } from '@core/mocks/auth.service.mock';
+import { AuthService } from '@core/services/auth.service';
 import { Navbar } from './navbar';
 
 /** Stands in for the routed pages: the navbar only needs them to exist. */
