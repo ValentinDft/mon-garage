@@ -319,18 +319,18 @@ export interface Database {
   };
 }
 
-/** Raccourci vers la ligne lue d'une table : `Tables<'vehicles'>`. */
+/** Shorthand for a table's read row: `Tables<'vehicles'>`. */
 export type Tables<T extends keyof Database['public']['Tables']> =
   Database['public']['Tables'][T]['Row'];
 
-/** Raccourci vers la charge d'insertion d'une table : `TablesInsert<'fuel_logs'>`. */
+/** Shorthand for a table's insert payload: `TablesInsert<'fuel_logs'>`. */
 export type TablesInsert<T extends keyof Database['public']['Tables']> =
   Database['public']['Tables'][T]['Insert'];
 
-/** Raccourci vers la charge de mise à jour d'une table : `TablesUpdate<'reminders'>`. */
+/** Shorthand for a table's update payload: `TablesUpdate<'reminders'>`. */
 export type TablesUpdate<T extends keyof Database['public']['Tables']> =
   Database['public']['Tables'][T]['Update'];
 
-/** Raccourci vers la ligne lue d'une vue : `Views<'vehicle_current_km'>`. */
+/** Shorthand for a view's read row: `Views<'vehicle_current_km'>`. */
 export type Views<T extends keyof Database['public']['Views']> =
   Database['public']['Views'][T]['Row'];

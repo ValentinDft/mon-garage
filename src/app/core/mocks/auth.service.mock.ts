@@ -21,13 +21,15 @@ export interface AuthServiceMock {
  * hence the cast; a spec needing more should add it here.
  *
  * @param email Address of the signed-in user, `null` for no session at all.
+ * @param id Identifier of that user, which the domain services stamp rows with.
  * @returns The double, to provide for `AuthService`, and its state.
  */
 export function createAuthServiceMock(
   email: string | null = 'julien.marchand@example.com',
+  id = 'user-1',
 ): AuthServiceMock {
   const state: AuthServiceMockState = { signOutCalls: 0, signOutRejects: false };
-  const user = signal<User | null>(email === null ? null : ({ email } as User));
+  const user = signal<User | null>(email === null ? null : ({ id, email } as User));
 
   const service = {
     user: user.asReadonly(),

@@ -38,12 +38,14 @@ Alias de chemins déclarés dans `tsconfig.json` : `@core/*`, `@features/*`, `@s
 ```
 src/app/
 ├── core/
-│   ├── services/     supabase, auth, vehicle, fuel-log, expense,
-│   │                 maintenance, reminder, stats (V2)
+│   ├── services/     supabase, auth, vehicle, vehicle-mileage, fuel-log,
+│   │                 expense, maintenance, reminder, stats (V2)
 │   ├── guards/       auth.guard.ts
-│   ├── mocks/        doubles des specs — auth.service.mock.ts
+│   ├── constants/    noms de tables et messages d'erreur, par domaine
+│   ├── mocks/        doubles des specs — auth, supabase
 │   └── models/       vehicle, fuel-log, expense, recurring-expense,
-│                     maintenance, reminder, profile
+│                     maintenance, reminder, profile, et les erreurs de
+│                     domaine (`vehicle-failure.ts`)
 ├── features/
 │   ├── auth/         login, register
 │   ├── dashboard/    reminders-banner (« À surveiller »), vehicle-card
