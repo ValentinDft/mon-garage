@@ -48,10 +48,10 @@ src/app/
 │                     domaine (`vehicle-failure.ts`)
 ├── features/
 │   ├── auth/         login, register
-│   ├── dashboard/    reminders-banner (« À surveiller »), vehicle-card
-│   ├── garage/       garage-list, vehicle-detail, et les bottom sheets :
-│   │                 vehicle-form, fuel-log, expense, recurring-expense,
-│   │                 maintenance, reminder
+│   ├── dashboard/    reminders-banner (« À surveiller »)
+│   ├── garage/       garage-list, vehicle-card, vehicle-detail, et les bottom
+│   │                 sheets : vehicle-form, fuel-log, expense,
+│   │                 recurring-expense, maintenance, reminder
 │   └── stats/        V2 — km-chart, conso-chart, cost-breakdown-chart
 └── shared/
     ├── components/   shell (coquille + NAV_ITEMS), navbar, bottom-nav,

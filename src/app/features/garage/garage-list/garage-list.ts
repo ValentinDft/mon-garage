@@ -1,21 +1,24 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 
 import { VehicleFailure } from '@core/models/vehicle-failure';
 import type { Vehicle } from '@core/models/vehicle.interface';
 import { VehicleService } from '@core/services/vehicle.service';
+import { VehicleCard } from '@features/garage/vehicle-card/vehicle-card';
 import { VehicleForm } from '@features/garage/vehicle-form/vehicle-form';
 
 /** Fallback when the failure does not come from Supabase. */
 const UNEXPECTED_ERROR_MESSAGE = 'Une erreur inattendue est survenue. Réessayez.';
 
+const LOADING_MESSAGE = 'Chargement du garage…';
+
 /**
- * Garage — **placeholder** until ticket MG-13 brings the real cards. It lists
- * what the service holds and opens the vehicle form, which is what makes
- * MG-12 testable before its own screen exists.
+ * The garage: every vehicle of the user as a card, in a grid that goes from
+ * one column on a phone to three on a desktop, and the form that adds or
+ * edits one.
  */
 @Component({
   selector: 'app-garage-list',
-  imports: [VehicleForm],
+  imports: [VehicleCard, VehicleForm],
   templateUrl: './garage-list.html',
   styleUrl: './garage-list.scss',
 })
@@ -24,6 +27,13 @@ export class GarageList {
 
   protected readonly vehicles = this.vehicleService.vehicles;
   protected readonly loading = this.vehicleService.loading;
+
+  /**
+   * Content of the live region announcing the load. The region itself is in
+   * the template at all times: a `role="status"` inserted along with its text
+   * is never announced, since the screen reader has nothing to compare to.
+   */
+  protected readonly statusMessage = computed(() => (this.loading() ? LOADING_MESSAGE : ''));
 
   /**
    * Why the garage could not be read. Kept apart from the empty case: saying

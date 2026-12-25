@@ -2,6 +2,7 @@ import { Component, computed, inject, input, linkedSignal, output, signal } from
 import type { FieldTree } from '@angular/forms/signals';
 import { form, FormField, FormRoot, min, required, schema } from '@angular/forms/signals';
 
+import { FUEL_TYPE_LABELS, FUEL_TYPES } from '@core/constants/vehicle.constant';
 import type { Vehicle, VehicleDraft } from '@core/models/vehicle.interface';
 import { VehicleFailure } from '@core/models/vehicle-failure';
 import { VehicleService } from '@core/services/vehicle.service';
@@ -115,6 +116,9 @@ export class VehicleForm {
 
   /** Failure of the last attempt, shown at the top of the sheet. */
   protected readonly saveError = signal<string | null>(null);
+
+  protected readonly fuelTypes = FUEL_TYPES;
+  protected readonly fuelLabels = FUEL_TYPE_LABELS;
 
   protected readonly editing = computed(() => this.vehicle() !== null);
 

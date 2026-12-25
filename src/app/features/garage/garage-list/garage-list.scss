@@ -1,15 +1,11 @@
 @use 'theme' as *;
 
+$add-card-min-block-size: 7rem;
+$empty-text-max-inline-size: 36ch;
+
 :host {
   display: flex;
   flex-direction: column;
-  gap: $space-md;
-}
-
-.garage-list__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: $space-md;
 }
 
@@ -17,16 +13,12 @@
   color: $color-primary;
 }
 
-.garage-list__add {
-  @include tap-target;
+.garage-list__status {
+  @include label;
+}
 
-  border: $border-width solid $color-border-control;
-  border-radius: $radius-input;
-  padding-inline: $space-sm;
-  color: $color-accent-text;
-  font-size: $font-size-label;
-  letter-spacing: $letter-spacing-wide;
-  text-transform: uppercase;
+.garage-list__status--idle {
+  @include visually-hidden;
 }
 
 .garage-list__alert {
@@ -52,35 +44,86 @@
   text-transform: uppercase;
 }
 
-.garage-list__vehicles {
-  display: flex;
-  flex-direction: column;
-  gap: $space-xs;
+.garage-list__grid {
+  display: grid;
+  gap: $space-md;
+  grid-template-columns: 1fr;
+
+  @include tablet {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include desktop {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
-.garage-list__vehicle {
-  @include card;
+// Keeps the vehicles a list for assistive technology while letting each item
+// be a cell of the grid above, which the add card shares.
+.garage-list__vehicles {
+  display: contents;
+}
+
+.garage-list__item {
+  display: grid;
+}
+
+.garage-list__add {
   @include tap-target;
 
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: $space-md;
-  inline-size: 100%;
-  padding: $space-sm $space-md;
-  text-align: start;
+  justify-content: center;
+  min-block-size: $add-card-min-block-size;
+  border: $border-width dashed $color-border-control;
+  border-radius: $radius-card;
+  padding: $space-md;
+  color: $color-accent-text;
+  font-size: $font-size-label;
+  letter-spacing: $letter-spacing-wide;
+  text-align: center;
+  text-transform: uppercase;
+  transition: background-color $duration-fast $easing-standard;
+
+  &:hover {
+    background-color: $color-bg-hover;
+  }
 }
 
-.garage-list__vehicle-name {
-  font-weight: $font-weight-medium;
+.garage-list__empty {
+  @include card;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-xl $space-md;
+  text-align: center;
 }
 
-.garage-list__vehicle-km {
-  @include numeric($font-size-body);
+.garage-list__empty-title {
+  @include display-title($font-size-title, $letter-spacing-title);
 
+  color: $color-primary;
+}
+
+.garage-list__empty-text {
+  max-inline-size: $empty-text-max-inline-size;
   color: $color-text-secondary;
 }
 
-.garage-list__note {
-  @include label;
+.garage-list__empty-add {
+  @include tap-target;
+  @include display-title($font-size-title, $letter-spacing-wide);
+
+  margin-block-start: $space-xs;
+  border-radius: $radius-input;
+  padding: $space-sm $space-lg;
+  background-color: $color-primary;
+  color: $color-text-on-primary;
+  transition: background-color $duration-fast $easing-standard;
+
+  &:hover {
+    background-color: $color-primary-hover;
+  }
 }

@@ -1,0 +1,87 @@
+@use 'theme' as *;
+
+$plate-padding-inline: 0.375rem;
+
+:host {
+  @include card;
+  @include accent-bar;
+
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  block-size: 100%;
+  padding: $space-md;
+  padding-inline-start: calc(#{$accent-bar-width} + #{$space-md});
+}
+
+.vehicle-card__name {
+  @include truncate;
+
+  color: $color-primary;
+}
+
+.vehicle-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $space-xs;
+}
+
+.vehicle-card__plate {
+  border: $border-width solid $color-border-control;
+  border-radius: $radius-badge;
+  padding-inline: $plate-padding-inline;
+  color: $color-text-secondary;
+  font-size: $font-size-meta;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: $letter-spacing-title;
+  text-transform: uppercase;
+}
+
+.vehicle-card__fuel {
+  @include label;
+}
+
+.vehicle-card__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-sm;
+  margin-block-start: auto;
+  padding-block-start: $space-xs;
+}
+
+.vehicle-card__mileage {
+  display: flex;
+  flex-direction: column;
+}
+
+.vehicle-card__km {
+  @include numeric($font-size-figure-lg);
+
+  line-height: $line-height-tight;
+}
+
+.vehicle-card__km-label {
+  @include label;
+
+  font-size: $font-size-meta;
+}
+
+.vehicle-card__edit {
+  @include tap-target;
+
+  flex-shrink: 0;
+  border: $border-width solid $color-border-control;
+  border-radius: $radius-input;
+  padding-inline: $space-sm;
+  color: $color-accent-text;
+  font-size: $font-size-label;
+  letter-spacing: $letter-spacing-wide;
+  text-transform: uppercase;
+  transition: background-color $duration-fast $easing-standard;
+
+  &:hover {
+    background-color: $color-bg-hover;
+  }
+}

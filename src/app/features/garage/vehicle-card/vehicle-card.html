@@ -1,0 +1,24 @@
+<h2 class="vehicle-card__name">{{ name() }}</h2>
+
+<p class="vehicle-card__meta">
+  @if (vehicle().licensePlate; as plate) {
+    <span class="vehicle-card__plate">{{ plate }}</span>
+  }
+  <span class="vehicle-card__fuel">{{ fuelLabel() }}</span>
+</p>
+
+<div class="vehicle-card__footer">
+  <p class="vehicle-card__mileage">
+    <span class="vehicle-card__km">{{ currentKm() }} km</span>
+    <span class="vehicle-card__km-label">au compteur</span>
+  </p>
+
+  <button
+    class="vehicle-card__edit"
+    type="button"
+    [attr.aria-label]="editLabel()"
+    (click)="edit.emit(vehicle())"
+  >
+    Modifier
+  </button>
+</div>

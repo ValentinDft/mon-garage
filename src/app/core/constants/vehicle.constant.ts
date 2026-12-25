@@ -1,8 +1,19 @@
+import type { FuelType } from '@core/models/database.types';
+
 export const VEHICLES_TABLE = 'vehicles';
 export const CURRENT_KM_VIEW = 'vehicle_current_km';
 
 /** Garage order, which also drives the accent colour of every card. */
 export const VEHICLES_ORDER_COLUMN = 'created_at';
+
+/** Fuel types as the user reads them, wherever a vehicle is displayed. */
+export const FUEL_TYPE_LABELS: Record<FuelType, string> = {
+  gasoline: 'Essence',
+  diesel: 'Diesel',
+};
+
+/** The same types in the order the form offers them, gasoline first — the most common in France. */
+export const FUEL_TYPES: readonly FuelType[] = ['gasoline', 'diesel'];
 
 /**
  * Messages shown to the user, keyed by Postgres error code. `42501` is what

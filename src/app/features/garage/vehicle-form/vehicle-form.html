@@ -61,8 +61,9 @@
     <div class="vehicle-form__field">
       <label class="vehicle-form__label" for="vehicle-fuel">Carburant</label>
       <select id="vehicle-fuel" class="vehicle-form__input" [formField]="vehicleForm.fuelType">
-        <option value="gasoline">Essence</option>
-        <option value="diesel">Diesel</option>
+        @for (fuelType of fuelTypes; track fuelType) {
+          <option [value]="fuelType">{{ fuelLabels[fuelType] }}</option>
+        }
       </select>
     </div>
 

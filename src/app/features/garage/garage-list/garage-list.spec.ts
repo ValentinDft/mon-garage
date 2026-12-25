@@ -27,7 +27,9 @@ async function setup(options: { vehicles?: Vehicle[]; listFails?: boolean } = {}
   await fixture.whenStable();
 
   return {
-    element: (selector: string) => host.querySelector<HTMLElement>(selector),
+    element: <T extends HTMLElement = HTMLElement>(selector: string) =>
+      host.querySelector<T>(selector),
+    elements: (selector: string) => Array.from(host.querySelectorAll<HTMLElement>(selector)),
     text: () => host.textContent ?? '',
 
     async click(selector: string): Promise<void> {
@@ -54,7 +56,7 @@ describe('GarageList', () => {
   it('says the garage is empty only when it really is', async () => {
     const { text } = await setup();
 
-    expect(text()).toContain('Aucun véhicule pour le moment.');
+    expect(text()).toContain('Votre garage est vide');
   });
 
   it('shows why the garage could not be read instead of claiming it is empty', async () => {
@@ -63,18 +65,29 @@ describe('GarageList', () => {
     expect(element('[role="alert"]')?.textContent).toContain(
       'Ce véhicule ne fait pas partie de votre garage.',
     );
-    expect(text()).not.toContain('Aucun véhicule pour le moment.');
+    expect(text()).not.toContain('Votre garage est vide');
   });
 
-  it('lists what the service holds', async () => {
-    const { text } = await setup({ vehicles: [vehicleFixture()] });
+  it('lays out one card per vehicle of the garage', async () => {
+    const { elements, text } = await setup({
+      vehicles: [vehicleFixture(), vehicleFixture({ id: 'v2', make: 'Renault', model: 'Clio IV' })],
+    });
 
+    expect(elements('app-vehicle-card')).toHaveLength(2);
     expect(text()).toContain('Peugeot 308 SW');
-    expect(text()).toContain('141360 km');
+    expect(text()).toContain('Renault Clio IV');
   });
 
-  it('opens the form on the add button', async () => {
+  it('offers to add a vehicle from the empty garage', async () => {
     const { element, click } = await setup();
+
+    await click('.garage-list__empty-add');
+
+    expect(element('app-vehicle-form')).not.toBeNull();
+  });
+
+  it('offers to add another vehicle next to the existing ones', async () => {
+    const { element, click } = await setup({ vehicles: [vehicleFixture()] });
 
     expect(element('app-vehicle-form')).toBeNull();
 
@@ -83,10 +96,19 @@ describe('GarageList', () => {
     expect(element('app-vehicle-form')).not.toBeNull();
   });
 
+  it('opens the form on the vehicle whose card asked for it', async () => {
+    const { element, click } = await setup({ vehicles: [vehicleFixture()] });
+
+    await click('.vehicle-card__edit');
+
+    expect(element('app-vehicle-form')?.textContent).toContain('Modifier le véhicule');
+    expect(element<HTMLInputElement>('#vehicle-make')?.value).toBe('Peugeot');
+  });
+
   it('closes the form once a vehicle was saved', async () => {
     const { element, click, fill } = await setup();
 
-    await click('.garage-list__add');
+    await click('.garage-list__empty-add');
     await fill('#vehicle-make', 'Renault');
     await fill('#vehicle-model', 'Clio IV');
     await click('.vehicle-form__submit');
@@ -97,7 +119,7 @@ describe('GarageList', () => {
   it('keeps the form open while it is invalid', async () => {
     const { element, click } = await setup();
 
-    await click('.garage-list__add');
+    await click('.garage-list__empty-add');
     await click('.vehicle-form__submit');
 
     expect(element('app-vehicle-form')).not.toBeNull();
